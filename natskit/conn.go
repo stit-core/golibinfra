@@ -118,8 +118,17 @@ func (c *Conn) raw() *nats.Conn { return c.nc }
 // исчерпал бюджет drain.
 func (c *Conn) handlerContext() context.Context { return c.handlerCtx }
 
-// Status — текущий статус соединения nats.go.
-func (c *Conn) Status() nats.Status { return c.nc.Status() }
+// Status — текущий статус соединения nats.go; после Close — всегда nats.CLOSED.
+func (c *Conn) Status() nats.Status {
+	// Статус читается до closed: горутина nats.Conn.Drain меняет его и у закрытого соединения.
+	status := c.nc.Status()
+	select {
+	case <-c.closed:
+		return nats.CLOSED
+	default:
+		return status
+	}
+}
 
 // Healthy сообщает, готово ли соединение принимать публикации: ErrConnectionClosed
 // после окончательного закрытия (в т.ч. исчерпания reconnect'ов), иначе ошибка со
@@ -128,7 +137,7 @@ func (c *Conn) Healthy() error {
 	if c == nil || c.nc == nil {
 		return fmt.Errorf("%w: conn is nil", ErrConnectionClosed)
 	}
-	switch s := c.nc.Status(); s {
+	switch s := c.Status(); s {
 	case nats.CONNECTED:
 		return nil
 	case nats.CLOSED:
@@ -164,6 +173,7 @@ func (c *Conn) CloseContext(ctx context.Context) {
 		subs = append(subs, s)
 	}
 	c.mu.Unlock()
+	defer c.markClosed()
 	defer c.cancelHandlers()
 
 	ctx, cancel := context.WithTimeout(ctx, c.closeBudget(ctx))
@@ -185,17 +195,25 @@ func (c *Conn) CloseContext(ctx context.Context) {
 		c.cancelHandlers()
 	}
 
-	if err := c.nc.Drain(); err != nil {
-		c.nc.Close()
-		return
+	// Без бюджета Drain живого соединения лишь гонялся бы с nc.Close: его горутину не отменить.
+	if ctx.Err() == nil || !c.nc.IsConnected() {
+		if err := c.nc.Drain(); err != nil {
+			c.nc.Close()
+			return
+		}
+		select {
+		case <-c.closed:
+			return
+		case <-ctx.Done():
+		}
 	}
-	select {
-	case <-c.closed:
-	case <-ctx.Done():
-		c.log.Warn(ctx, "natskit: drain timeout, closing connection")
-		c.nc.Close()
-	}
+	c.log.Warn(ctx, "natskit: drain timeout, closing connection")
+	c.nc.Close()
 }
+
+// markClosed отмечает окончательное закрытие: ClosedHandler nats.go после принудительного
+// закрытия приходит позже возврата из CloseContext, поэтому CloseContext отмечает его сам.
+func (c *Conn) markClosed() { c.closedOnce.Do(func() { close(c.closed) }) }
 
 func (c *Conn) closeBudget(ctx context.Context) time.Duration {
 	budget := c.drainTimeout
@@ -271,7 +289,7 @@ func (c *Conn) logReconnected(url string) {
 // onClosed: закрытие без Close — это исчерпанные reconnect'ы; подписки мертвы
 // навсегда, поэтому событие уровня error, а не тишина.
 func (c *Conn) onClosed(nc *nats.Conn) {
-	c.closedOnce.Do(func() { close(c.closed) })
+	c.markClosed()
 	if c.isClosing() {
 		return
 	}

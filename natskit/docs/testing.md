@@ -69,6 +69,8 @@ func TestSomething(t *testing.T) {
 | `TestConn_CloseGivesUpAfterDrainTimeout` | зависший обработчик: `Close` укладывается в `DrainTimeout` и пишет предупреждение. |
 | `TestConn_CloseCancelsHandlerContext` | по истечении бюджета drain обработчик получает отмену `ctx`. |
 | `TestConn_CloseContextHonoursDeadline` | `CloseContext` укладывается в дедлайн ctx, даже когда `DrainTimeout` больше. |
+| `TestConn_CloseWithoutBudgetSkipsDrain` | бюджет исчерпан до drain соединения: `nc.Drain()` не запускается, статус `CLOSED`, в логе предупреждение. |
+| `TestConn_CloseStaysClosedAfterLateDrain` | посреди `nc.Drain()` кончился бюджет или пропал сервер: горутина nats.go ставит закрытому соединению `nats.DRAINING_PUBS`, а `Status` и `Healthy` отвечают «закрыто». |
 | `TestClient_CloseWaitsForJetStreamHandler` | JetStream-обработчик успевает `Ack` до закрытия — новый инстанс с тем же durable сообщение не получает. |
 | `TestConn_CloseIsIdempotentAndNilSafe` | повторный и nil-`Close` безопасны; `Healthy` после — `ErrConnectionClosed`. |
 | `TestSubscribeOnStart_SubscribesOnStartDrainsOnStop` | подписка — в `OnStart` после зависимостей, объявленных раньше, drain — в `OnStop` до их остановки (без Docker). |

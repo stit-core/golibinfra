@@ -3,6 +3,7 @@ package natskit_test
 import (
 	"context"
 	"errors"
+	"strings"
 	"sync/atomic"
 	"testing"
 	"time"
@@ -164,6 +165,97 @@ func TestConn_CloseContextHonoursDeadline(t *testing.T) {
 	}
 	if conn.Status() != natsgo.CLOSED {
 		t.Fatalf("status after CloseContext = %s, want CLOSED", conn.Status())
+	}
+}
+
+// Регрессия: горутина nats.Conn.Drain ставит DRAINING_PUBS, не проверяя, что соединение уже
+// закрыто, и держит его до 5 секунд. Без остатка бюджета Close её не запускает.
+func TestConn_CloseWithoutBudgetSkipsDrain(t *testing.T) {
+	nc, err := natsgo.Connect(natsURL(t))
+	if err != nil {
+		t.Fatalf("connect: %v", err)
+	}
+	t.Cleanup(nc.Close)
+	log := &memLogger{}
+	conn := natskit.ExportConnWith(nc, log, natskit.Config{DrainTimeout: 10 * time.Second})
+
+	// Событие приходит из самого Drain: после Close оно уже в канале или его не будет.
+	drained := nc.StatusChanged(natsgo.DRAINING_SUBS)
+	ctx, cancel := context.WithCancel(context.Background())
+	cancel()
+	conn.CloseContext(ctx)
+
+	select {
+	case <-drained:
+		t.Error("Close without budget started nats.Conn.Drain: its goroutine races nc.Close")
+	default:
+	}
+	if status := conn.Status(); status != natsgo.CLOSED {
+		t.Errorf("status after CloseContext = %s, want CLOSED", status)
+	}
+	if !log.has("warn", "natskit: drain timeout, closing connection") {
+		t.Errorf("forced close not logged: %v", log.dump())
+	}
+}
+
+// Регрессия: Drain nats.go прерван — кончился бюджет или пропал сервер. Его горутина ставит уже
+// закрытому соединению DRAINING_PUBS, а кит после Close отвечает «закрыто».
+func TestConn_CloseStaysClosedAfterLateDrain(t *testing.T) {
+	for name, interrupt := range map[string]func(context.CancelFunc, *blackholeProxy){
+		"budget ran out": func(cancel context.CancelFunc, _ *blackholeProxy) { cancel() },
+		"server gone":    func(_ context.CancelFunc, proxy *blackholeProxy) { proxy.disconnect() },
+	} {
+		t.Run(name, func(t *testing.T) {
+			proxy := startBlackholeProxy(t, strings.TrimPrefix(natsURL(t), "nats://"))
+			nc, err := natsgo.Connect("nats://" + proxy.addr())
+			if err != nil {
+				t.Fatalf("connect: %v", err)
+			}
+			t.Cleanup(nc.Close)
+			conn := natskit.ExportConn(nc)
+
+			// Зависший callback подписки мимо кита держит Drain, пока соединение не закрыто.
+			subject := subj(t, "held")
+			started, release := make(chan struct{}, 1), make(chan struct{})
+			t.Cleanup(func() { close(release) })
+			sub, err := nc.Subscribe(subject, func(*natsgo.Msg) {
+				started <- struct{}{}
+				<-release
+			})
+			if err != nil {
+				t.Fatalf("subscribe: %v", err)
+			}
+			if err := nc.Publish(subject, []byte("x")); err != nil {
+				t.Fatalf("publish: %v", err)
+			}
+			recv(t, started, 5*time.Second, "callback start")
+
+			// Подписка в drain — его горутина уже проверила, что соединение открыто.
+			draining := sub.StatusChanged(natsgo.SubscriptionDraining)
+			flipped := nc.StatusChanged(natsgo.DRAINING_PUBS)
+			ctx, cancel := context.WithCancel(context.Background())
+			defer cancel()
+			go func() {
+				<-draining
+				interrupt(cancel, proxy)
+			}()
+			conn.CloseContext(ctx)
+			if status := conn.Status(); status != natsgo.CLOSED {
+				t.Errorf("status right after CloseContext = %s, want CLOSED", status)
+			}
+
+			// nats.go, которая сверяет закрытие и перед сменой статуса, события не пришлёт.
+			select {
+			case <-flipped:
+			case <-time.After(time.Second):
+			}
+			if status := conn.Status(); status != natsgo.CLOSED {
+				t.Errorf("status after the late drain = %s, want CLOSED", status)
+			}
+			if err := conn.Healthy(); !errors.Is(err, natskit.ErrConnectionClosed) {
+				t.Errorf("Healthy after the late drain = %v, want ErrConnectionClosed", err)
+			}
+		})
 	}
 }
 

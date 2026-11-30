@@ -117,7 +117,7 @@ Meter и Tracer: `git.stit.tech/stit-core/golibinfra/natskit` (через
 | `warn` | `natskit: subscription drain` | Подписка не додренилась в бюджет `Close` / ошибка снятия интереса. |
 | `warn` | `natskit: subscription drain timeout, handlers cancelled` | Drain подписки `SubscribeOnStart` исчерпал две трети бюджета остановки: обработчикам подписки отменён `ctx` (поля `subject`, `inflight`). |
 | `warn` | `natskit: drain timeout, handlers still in flight` | `Close` исчерпал `DrainTimeout`, обработчики ещё работают (поле `inflight`). |
-| `warn` | `natskit: drain timeout, closing connection` | Flush публикаций не уложился в остаток бюджета — соединение закрыто принудительно. |
+| `warn` | `natskit: drain timeout, closing connection` | На flush публикаций не осталось бюджета, или flush в остаток не уложился, — соединение закрыто принудительно. |
 | `warn` | `natskit: stream not found, waiting for its author to create it` | `SubscribeStream` на поток, которого нет: подписка ждёт его в фоне; поля `stream`, `subject`, `durable`. |
 | `warn` | `natskit: still waiting for stream` | Поток всё ещё не появился — раз в 5 минут ожидания; поля те же плюс `waited`. |
 | `warn` | `natskit: subscribe to the awaited stream failed, retrying` | Попытка завести консьюмер ждущей подписки отказала не отсутствием потока (несовместимый консьюмер с тем же durable, обрыв соединения); поля те же плюс `error`, ожидание идёт дальше. |
