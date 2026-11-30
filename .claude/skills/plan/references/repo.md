@@ -14,6 +14,8 @@
   (`CLAUDE.md` § Git workflow).
 - **Типовые проверки шагов:** `go test -short -race ./<kit>/...` → PASS · `make test-full` → PASS
   (нужен Docker) · `make lint` → 0 issues · `make envdoc-check` → OK · `make check` → зелёный.
+- **Показ результата:** тест нового поведения — `go test -short -race ./<kit>/...` → PASS, новое в
+  публичном API — ещё в README кита.
 - **Handoff:** потребителям — через аннотацию тега (`/release`: «Breaking» по китам — что
   изменилось и как мигрировать). В плане раздел `## Handoff` перечисляет, что потребитель делает
   при обновлении; при релизе это уходит в аннотацию. Накопителя handoff нет: до тега breaking несёт
