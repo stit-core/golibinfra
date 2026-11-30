@@ -244,10 +244,11 @@ health-проба отдают `natskit.ErrConnectionClosed` — состоян�
 
 ## Несколько инстансов
 
-`natskit.Module(name)` с непустым именем читает те же переменные под префиксом
-имени в верхнем регистре: `<NAME>_NATS_URL`, `<NAME>_NATS_JETSTREAM_ENABLED`,
-`<NAME>_NATS_JS_STREAM_NAMES` и т.д. (дефис, точка и пробел в имени становятся
-`_`). Пример: `Module("hub")` → `NAME=HUB`.
+Конфиг инстанса `natskit.Module(name)` с непустым именем читает `natskit.ProvideConfig(name)`
+(`NewInstanceConfig(name)`) — те же переменные под префиксом имени в верхнем регистре:
+`<NAME>_NATS_URL`, `<NAME>_NATS_JETSTREAM_ENABLED`, `<NAME>_NATS_JS_STREAM_NAMES` и т.д.
+(дефис и точка в имени становятся `_`). В имени — буквы, цифры, `_`, `-` и `.`, другой
+символ — `ErrConfig`. Пример: `ProvideConfig("hub")` → `NAME=HUB`.
 
 Наборы инстансов изолированы: незаданная префиксная переменная берёт значение из
 колонки Default, а **не** из одноимённой голой `NATS_*`. Инстанс, который только

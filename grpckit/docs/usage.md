@@ -87,17 +87,19 @@ srv.SetServing("greeter.Greeter", false) // NOT_SERVING (например, по�
 
 ### Health по пробам зависимостей
 
-Пробы `healthkit.Probe` из fx-группы `healthkit.probes` (их отдают `pgkit`, `natskit`,
-`cachekit`, `storagekit` и сервис-репо через `healthkit.ProvideProbe`) переключают
-overall-статус автоматически: каждые `GRPC_HEALTH_INTERVAL` кит прогоняет пробы и
-ставит `SERVING`/`NOT_SERVING`. Ничего подключать не нужно — `Module` читает ту
-же группу, что `/ready` в `httpkit`:
+Пробы `healthkit.Probe` из fx-группы `healthkit.probes` переключают overall-статус
+автоматически: каждые `GRPC_HEALTH_INTERVAL` кит прогоняет пробы и ставит
+`SERVING`/`NOT_SERVING`. `Module` читает ту же группу, что `/ready` в `httpkit`. Пробы в
+неё кладёт сервис: пробу кита (`pgkit.Probe`, `cachekit.Probe`, `minio.Probe` у
+`storagekit`) и свою — через `healthkit.ProvideProbe`, инстанс `natskit` —
+`natskit.ProvideProbe(name)`; `Module` этих китов пробу сам не регистрирует:
 
 ```go
 fx.New(
 	grpckit.Module,
 	fx.Provide(grpckit.NewConfig),
-	pgkit.Module, // отдаёт свою пробу в группу health
+	pgkit.Module,                        // *pgkit.DB — её берёт проба
+	healthkit.ProvideProbe(pgkit.Probe), // проба кита — в группу health
 	healthkit.ProvideProbe(func(c *myDep) healthkit.Probe {
 		return healthkit.New("mydep", c.Ping)
 	}),

@@ -108,8 +108,8 @@ _ = snap.Find("pg_pool_total_conns", "role", pgkit.RolePrimary) // серии pg
 Фейки `pgkit.Transactor` живут в `testkit/pgtest`: `pgtest.Identity` прогоняет
 `fn` в транзакции фейка, `pgtest.Recorder` ещё и считает вызовы. Транзакция фейка кладёт в
 `ctx` маркер `pgkit.WithTestTx`, поэтому код, гейтящийся на `pgkit.InTx` (например,
-`outboxkit/pgstore` с `WithRequireTx`), проходит и без БД; ошибка `fn` откатывает записи
-фейков `outboxtest` и `audittest`:
+`outboxkit/pgstore` с `WithRequireTx`), проходит и без БД; ошибка или panic `fn` откатывают
+записи фейков `outboxtest`, `audittest` и `bruteforcetest.Counting`:
 
 ```go
 svc := NewService(repo, pgtest.Identity{})

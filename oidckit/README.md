@@ -185,7 +185,7 @@ Meter `git.stit.tech/stit-core/golibinfra/oidckit`; без `MeterProvider` — n
 
 Спаны и HTTP-метрики исходящих запросов к idp даёт `httpclient` (`Doer` из
 графа); разбор session-cookie в `Extractor` учитывает `authnkit`
-(`jwt_verifications_total{result}`); HTTP-сигналы входящих запросов —
+(`authn_jwt_verifications_total{result}`); HTTP-сигналы входящих запросов —
 middleware `httpkit`. `Extractor` пробрасывает `user_id` в каждый log-record
 (`RegisterIdentityLogAttr`, `Module` регистрирует сам). Готовность OIDC —
 `healthkit.Probe` с именем `oidckit` (discovery выполнен, ключи загружены);

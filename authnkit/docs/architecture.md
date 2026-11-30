@@ -96,8 +96,8 @@ base64 (`RawStdEncoding.Strict`: мусор в хвостовых битах —
 
 - `Sign(ctx, claims, ttl)` копирует переданные claims, проставляет `exp = now+ttl`
   и `iat = now`; `ttl <= 0` → `ErrConfig`. `SignAccess` — то же с
-  `JWTConfig.AccessTTL` (нулевое значение конфига → дефолт 15m) плюс claim
-  `typ=access`.
+  `JWTConfig.AccessTTL` (дефолт `JWT_ACCESS_TTL` — 15m; ноль в литерале конфига —
+  `ErrConfig` из `NewHS256JWT`) плюс claim `typ=access`.
 - `Parse(ctx, token)` верифицирует подпись и сроки. Алгоритм закреплён:
   принимается только `alg: HS256` (`none`, RS*, HS384/512 → `ErrTokenMalformed`).
   `exp` обязателен — токен без него → `ErrTokenMalformed`. `exp`/`nbf`/`iat`

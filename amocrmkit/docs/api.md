@@ -8,7 +8,7 @@
 
 | Символ | Роль | Когда использовать |
 |---|---|---|
-| `Module` (`fx.Options`) | провайдит `*Client` из графа (`Config`, `httpclient.Config`, `clockkit.Clock`, `logkit.Logger`) | подключение через fx |
+| `Module` (`fx.Option`) | провайдит `*Client` из графа (`Config`, `httpclient.Config`, `clockkit.Clock`, `logkit.Logger`) | подключение через fx |
 | `New(cfg, hcCfg, clock, log, opts...) (*Client, error)` | прямая сборка клиента; кит собирает свой `httpclient` из `hcCfg` | вне fx / в тестах |
 | `Option`: `WithHTTPClient(*httpclient.Client)`, `WithTransport(http.RoundTripper)` | готовый httpclient (тесты) / базовый транспорт собираемого клиента | см. [configuration.md](configuration.md) |
 | `Config` | настройки уровня кита (см. [configuration.md](configuration.md)); `(*Config).Validate()` | передаётся в `New` / читается `NewConfig` |

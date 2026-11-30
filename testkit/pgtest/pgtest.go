@@ -1,5 +1,6 @@
 // Package pgtest — фейки pgkit.Transactor для тестов домена без Postgres: транзакция фейка
-// откатывает записи фейков testkit (outboxtest, audittest), если fn вернул ошибку.
+// откатывает записи фейков testkit (outboxtest, audittest, bruteforcetest.Counting), если fn
+// вернул ошибку или запаниковал.
 package pgtest
 
 import (

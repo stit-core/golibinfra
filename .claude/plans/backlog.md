@@ -204,3 +204,8 @@
   (go1.26.10 → go1.26.11) дал 11 ложных SA5011 в тестах (`t.Fatalf` не признан завершающим), `golangci-lint cache
   clean` — 0 issues; вердикт pre-push и `make gate-clean` — с холодным кешем, их это не задевает. В ключ кеша — версия
   toolchain (или чистка кеша lint при её смене). Триггер: следующая смена toolchain.
+- **grpckit-accesslog-health** — access-log `grpckit` пишет каждый health-вызов оркестратора (`/grpc.health.v1.Health/`),
+  а снять их сервису нечем: интерсептор потребителя стоит внутри access-log, `otelgrpc.WithFilter` снимает трассы, а не
+  записи лога; `grpckit/docs/observability.md` отсылает к фильтру сборщика логов. Правка — опция фильтра методов
+  access-log или уровень `Debug` у health: смена вывода логов, строка `Поведение`. Триггер: шум health в логах
+  gRPC-сервиса потребителя или правка `grpckit/interceptors.go`.

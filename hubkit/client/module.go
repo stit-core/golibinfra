@@ -9,8 +9,8 @@ import (
 	"git.stit.tech/stit-core/golibinfra/internal/envconf"
 )
 
-// Module провайдит *Client поверх httpclient.Client. Config не provide'ится
-// (asymmetry-нота как в pgkit — caller добавляет `fx.Provide(client.NewConfig)`).
+// Module провайдит *Client поверх httpclient.Client. Config не provide'ится, как у
+// остальных китов: caller добавляет `fx.Provide(client.NewConfig)`.
 // *httpclient.Client в графе опционален: без него клиент собирает свой с дефолтами.
 var Module = fx.Module(
 	"hubkit/client",

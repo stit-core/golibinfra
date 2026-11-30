@@ -68,7 +68,7 @@ mTLS, свои интерсепторы и прямой (не-fx) `New` — см
 
 | Символ | Сигнатура | Назначение |
 | --- | --- | --- |
-| `Module` | `fx.Options` | `*Server` + lifecycle (listen, serve, graceful stop); `fx.Invoke` гарантирует старт. |
+| `Module` | `fx.Option` | `*Server` + lifecycle (listen, serve, graceful stop); `fx.Invoke` гарантирует старт. |
 | `ServicesGroup` | `const = "grpckit.services"` | Имя fx value-group регистраторов доменных сервисов. |
 | `ProvideService(ctor, anns...)` | `fx.Option` | Конструктор `ServiceRegistrar` (или `[]ServiceRegistrar`) в группу `ServicesGroup`; другой тип результата — ошибка сборки графа. |
 | `NewConfig` | `func() (Config, error)` | `Config` из ENV + `Validate`. |

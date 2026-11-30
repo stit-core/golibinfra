@@ -162,7 +162,7 @@ Final() ──► дрейн ок → Response; ошибка → (частичн
 - **Проба — opt-in.** `Probe` (`Models.Get(DefaultModel)`) кит не регистрирует
   сам: readiness сервиса, привязанный к стороннему платному API, — решение
   деплоя, а не библиотеки.
-- **fx `Module` не провайдит `Config`.** Симметрично с остальными китами
-  (asymmetry note в `pgkit/module.go`): `Config` собирает приложение. Дешёвый
+- **fx `Module` не провайдит `Config`.** Как у остальных китов
+  ([корневой README § Принципы](../../README.md#принципы)): `Config` собирает приложение. Дешёвый
   путь — `fx.Provide(anthropickit.NewConfig)`. Опции (`WithPriceTable` и т.п.) —
   через свой конструктор поверх `New`.

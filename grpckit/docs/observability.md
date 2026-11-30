@@ -90,9 +90,12 @@ Access-log-интерсептор пишет одну запись на вызо
 — текст ошибки `Authenticator`), клиенту уходит только `Unauthenticated:
 unauthenticated`.
 
-Health-вызовы оркестратора идут в access-log наравне с остальными; чтобы убрать
-их шум, отфильтруйте их своим интерсептором или отключите трассировку health
-через `otelgrpc.WithFilter` (см. [usage.md](usage.md)).
+Health-вызовы оркестратора идут в access-log наравне с остальными, и кит их не отсеивает.
+Интерсепторы потребителя (`WithUnaryInterceptors`/`WithStreamInterceptors`) стоят внутри
+access-log и его запись не снимут: шум health убирает фильтр по `method`
+(`/grpc.health.v1.Health/`) в сборщике логов. Трассировку health выключает
+`otelgrpc.WithFilter` в `grpckit.WithStatsHandlerOptions`
+([usage.md § Точки расширения](usage.md#точки-расширения)).
 
 ## Health-loop
 

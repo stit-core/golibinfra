@@ -12,7 +12,7 @@ import (
 // Module провайдит один *grpc.ClientConn к GRPC_CLIENT_TARGET и закрывает его
 // на остановке приложения; для нескольких таргетов — Dial напрямую.
 //
-// Config Module не provide'ит (asymmetry note в pgkit/module.go): дешёвый путь —
+// Config Module не provide'ит, как и остальные киты: дешёвый путь —
 // fx.Provide(grpcclient.NewConfig).
 var Module = fx.Module(
 	"grpcclient",

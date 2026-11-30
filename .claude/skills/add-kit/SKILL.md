@@ -69,12 +69,13 @@ description: Завести в golibinfra новый kit по конвенция
    `MeterProvider` у графа, не дошедшего до старта (образцы: `pgkit/module.go`,
    `outboxkit/instance.go`). Имена —
    `<kit_prefix>_<what>_<unit|total>`, label'ы — конечные множества. Гистограмма
-   длительности — `metric.WithUnit("s")` + `otelkit.DurationBuckets()`, своих
-   границ не заводим. Кит с инфраструктурной зависимостью (БД, брокер, кэш,
-   объектное хранилище) отдаёт `Probe(...) healthkit.Probe` (`healthkit.New`) для
-   `/ready`: дедлайн пробе ставит вызывающий (`/ready` httpkit, health-loop grpckit), свой
-   `healthkit.WithTimeout` — когда у кита свой таймаут пробы (`STORAGE_S3_PROBE_TIMEOUT`);
-   для SaaS-зависимости проба opt-in — регистрирует потребитель.
+   длительности — `metric.WithUnit("s")` + `otelkit.DurationBuckets()`; у операции,
+   которая штатно идёт минутами (генерация LLM в `anthropickit`), —
+   `otelkit.LongDurationBuckets()`. Своих границ не заводим. Кит с инфраструктурной
+   зависимостью (БД, брокер, кэш, объектное хранилище) отдаёт `Probe(...) healthkit.Probe`
+   (`healthkit.New`) для `/ready`: дедлайн пробе ставит вызывающий (`/ready` httpkit,
+   health-loop grpckit), свой `healthkit.WithTimeout` — когда у кита свой таймаут пробы
+   (`STORAGE_S3_PROBE_TIMEOUT`); для SaaS-зависимости проба opt-in — регистрирует потребитель.
 5. **Ошибки и таймауты.** Sentinel-ошибки на английском с префиксом кита
    (`errors.New("<kit>: …")`, обёртка `fmt.Errorf("<kit>: …: %w", err)`; у сабпакета
    префикс — `<kit>/<sub>`); каждый исходящий вызов — с таймаутом (никакого

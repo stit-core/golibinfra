@@ -70,7 +70,7 @@ description: Выпустить новую версию golibinfra — make gate
 
    Гейт: make gate-clean (unit + integration, Docker); make release-diff против прошлого тега.
    EOF
-   git push origin vX.Y.Z
+   git push origin main vX.Y.Z   # pre-push: main и тег на одном коммите — один прогон гейта
    ```
 4. **Следующий шаг — консьюмеру.** Напечатай блок обновления для `<org>/backend`
    (форк `go-backend-template`) и для `ai-gateway-template` / `amocrm-gateway-template`

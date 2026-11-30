@@ -54,7 +54,7 @@ func serviceTag(ctor any) (string, error) {
 // конструктор сервера ленив, и приложение стартует с незанятым портом, если в
 // графе никто не зависит от *Server.
 //
-// Config Module не provide'ит (asymmetry note в pgkit/module.go): дешёвый путь —
+// Config Module не provide'ит, как и остальные киты: дешёвый путь —
 // fx.Provide(grpckit.NewConfig). Authenticator опционален: задан в графе —
 // навешивается auth-интерсептор.
 var Module = fx.Module(

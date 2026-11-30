@@ -113,7 +113,7 @@ func docPgkitProbes(fx docFx) {
 	)
 }
 
-// docOutboxInstances — outboxkit/docs/usage.md § Несколько инстансов.
+// docOutboxInstances — outboxkit/docs/usage.md § Multi-instance: outboxkit.Instance.
 func docOutboxInstances(fx docFx, orderedCfg outboxkit.Config) {
 	fx.New(
 		fx.Provide(logkit.NewConfig, pgkit.NewPoolConfig, pgkit.NewMigrateRunnerConfig, natskit.NewConfig,

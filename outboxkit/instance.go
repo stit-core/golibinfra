@@ -84,7 +84,7 @@ func (o *Outbox) RegisterBacklogGauges() (metric.Registration, error) {
 }
 
 // ReviveDead возвращает dead-строки инстанса в очередь и считает их в
-// `outbox_revived_total`. Хранилище без поддержки замены — ErrNotSupported.
+// `outbox_revived_total`. Хранилище без поддержки оживления — ErrNotSupported.
 func (o *Outbox) ReviveDead(ctx context.Context, filter ReviveFilter) (int64, error) {
 	reviver, ok := o.repo.(DeadReviver)
 	if !ok {
