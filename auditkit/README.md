@@ -31,7 +31,7 @@ import "git.stit.tech/stit-core/golibinfra/auditkit/pgstore"
 ### Через fx
 
 `pgstore.Module` провайдит `*pgstore.Store` как порт `auditkit.Logger` и
-регистрирует миграцию кита в группе `pgkit.MigrateModule`. Зависит от
+регистрирует миграцию кита для `pgkit.MigrateModule`. Зависит от
 `*pgkit.DB` — подключайте вместе с `pgkit.Module`.
 
 ```go
@@ -162,7 +162,7 @@ scope `git.stit.tech/stit-core/golibinfra/auditkit`); без зарегистр�
 потери записи аудита.
 
 Собственных спанов кит не заводит: `Store.Log` и `Store.DeleteExpired` идут через
-`*pgkit.DB`, поэтому каждый запрос попадает в per-query span `otelpgx` и в
+`*pgkit.DB`, поэтому каждый запрос попадает в per-query спан `otelpgx` и в
 `pg_pool_*`-метрики `pgkit`; прогон retention — ещё и в спан job'а `timerkit`.
 
 ## API
@@ -343,7 +343,7 @@ up → down → up по версиям со сверкой схемы).
 
 Тесты, которым нужен Postgres, идут через `testkit.StartPostgres`: гейт
 `testkit.RequireDocker` внутри helper'а пропускает их под `go test -short`, а без
-Docker роняет. Для unit-тестов бизнес-кода подменяйте `auditkit.Logger` —
+Docker роняет. Для юнит-тестов бизнес-кода подменяйте `auditkit.Logger` —
 готовый in-memory recorder есть в
 [`testkit/audittest`](../testkit/audittest/); он валидирует `Entry` так же, как
 `pgstore`, хранит копию `Metadata`, а запись в транзакции фейка `testkit/pgtest` её откат

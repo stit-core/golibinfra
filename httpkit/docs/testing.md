@@ -134,7 +134,7 @@ httpkit.AccessLog(log, "/ready")(handler).ServeHTTP(rec, req)
 "path", "/users/{id}", "status", "200")`. Label `path` — route-pattern или
 `unmatched`, `method` — стандартный метод или `other`.
 
-Имя спана проверяется `tracetest.NewSpanRecorder` c `otel.SetTracerProvider`:
+Имя спана проверяется `tracetest.NewSpanRecorder` с `otel.SetTracerProvider`:
 запрос через chi-роутер с `OTel(false)` и `Metrics()` даёт спан `GET /users/{id}` и
 атрибуты `http.route`, `request_id`. Судьбу trace-context клиента держит
 `TestServer_ClientTraceContextMatrix`: доверие × провайдер трасс (SDK, no-op) × входящий
@@ -143,7 +143,7 @@ httpkit.AccessLog(log, "/ready")(handler).ServeHTTP(rec, req)
 ## Идемпотентность
 
 `httpkit.NewMemoryStore()` — in-memory `IdempotencyStore`: первый write-запрос
-вызывает handler, повтор с тем же ключом, телом, query и клиентом отдаёт
+вызывает хендлер, повтор с тем же ключом, телом, query и клиентом отдаёт
 сохранённый ответ; другое тело или query → `422`. Свой store подставляется
 заглушкой с нужной ошибкой — так проверяются fail-open, `FailClosed` и снятие
 резерва после ошибки `Set`.
@@ -166,7 +166,7 @@ func TestStore_Contract(t *testing.T) {
 ## fx-проводка целиком
 
 Поднимите `Module` на свободном порту и ходите по HTTP — так проверяется, что
-пробы из группы `healthkit.probes` доезжают до `/ready`, а ошибка handler'а не утекает
+пробы из группы `healthkit.probes` доезжают до `/ready`, а ошибка хендлера не утекает
 клиенту:
 
 ```go

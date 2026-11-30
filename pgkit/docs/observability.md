@@ -1,6 +1,6 @@
 # pgkit — observability
 
-Единый источник правды по телеметрии kit'а. Пул инструментируется метриками
+Единый источник правды по телеметрии кита. Пул инструментируется метриками
 `pg_pool_*`, а соединения — спанами через `otelpgx`. Метрики
 регистрирует `InstrumentPool(pool, role)` через глобальный OTel Meter
 (`otel.Meter("git.stit.tech/stit-core/golibinfra/pgkit")`); в fx-графе это
@@ -8,7 +8,7 @@
 (`Registration.Unregister`) — в `OnStop`. Серии `pg_pool_*` есть от старта до остановки
 приложения; пул графа, который собран и не стартовал, callback в `MeterProvider` не оставляет.
 
-Kit **не выставляет** resource-атрибуты
+Кит **не выставляет** resource-атрибуты
 (`service.name`/`service.version`/`deployment.environment.name`) — их несёт
 OTel-resource, настроенный потребителем в его проводке OTel SDK. Без
 зарегистрированного `MeterProvider` инструменты — no-op.
@@ -31,7 +31,7 @@ pgxpool.
 | `pg_pool_acquire_total` | Int64ObservableCounter | `AcquireCount()` | всего успешных acquire'ов |
 | `pg_pool_acquire_duration_seconds_total` | Float64ObservableCounter (unit `s`) | `AcquireDuration().Seconds()` | суммарное время ожидания acquire |
 
-Гистограмм длительности kit не эмитит: латентность запроса несут спаны
+Гистограмм длительности кит не эмитит: латентность запроса несут спаны
 `otelpgx` и его собственная метрика `db.client.operation.duration`.
 
 ### Labels
@@ -76,7 +76,7 @@ job, обработка сообщения) и встраиваются в ег�
 
 Имя запроса — имя запроса sqlc из ведущего комментария (`-- name: GetUser :one` → `GetUser`),
 иначе первое слово SQL после ведущих комментариев в верхнем регистре (`SELECT`); запрос без
-слова — `UNKNOWN`. Текста SQL в имени нет: у него конечное множество значений, литералы запроса
+слова — `UNKNOWN`. Текста SQL в имени нет: у имени конечное множество значений, литералы запроса
 в него не попадают — они в `db.query.text`.
 
 Тот же tracer эмитит две метрики в глобальный Meter (scope
@@ -102,6 +102,6 @@ job, обработка сообщения) и встраиваются в ег�
 
 ## Источник правды по реестру
 
-Сводка по всем китам — корневой [README § Что эмитит каждый пакет](../../README.md):
+Сводка по всем китам — корневой [README § Что эмитит каждый пакет](../../README.md#что-эмитит-каждый-пакет):
 `pgkit` → `pg_pool_*` (9 метрик, label `role`) + спаны `otelpgx`. Эта
 страница — детальный реестр имён, типов и labels для `pgkit`.

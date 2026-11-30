@@ -19,13 +19,13 @@
 import "git.stit.tech/stit-core/golibinfra/amocrmkit"
 ```
 
-Версия и `go get` — см. [корневой README](../README.md) § Использование в проекте.
+Версия и `go get` — см. [корневой README § Использование в проекте](../README.md#использование-в-проекте).
 
 ## Быстрый старт
 
-Через fx: `Module` provide'ит `*Client`, забирая из графа `Config`,
+Через fx: `Module` провайдит `*Client`, забирая из графа `Config`,
 `httpclient.Config`, `clockkit.Clock` и `logkit.Logger`. Обе конфигурации
-регистрирует caller (Module их не provide'ит).
+регистрирует caller (`Module` их не провайдит).
 
 ```go
 app := fx.New(
@@ -67,7 +67,7 @@ Refresh-токен amoCRM одноразовый, поэтому обновле�
   envconfig-тегов (public API), `httpclient.Config`, опции конструктора.
 - [docs/observability.md](docs/observability.md) — единый источник правды по
   метрикам, спанам и логам.
-- [docs/usage.md](docs/usage.md) — рецепты: подключение через fx и `New`, REST/amoJo/
-  OAuth/Drive-сценарии, обработка ошибок, верификация вебхуков.
+- [docs/usage.md](docs/usage.md) — рецепты: подключение через fx и `New`,
+  REST/amoJo/OAuth/Drive-сценарии, обработка ошибок, верификация вебхуков.
 - [docs/api.md](docs/api.md) — карта экспортируемых типов и методов по контурам.
 - [docs/testing.md](docs/testing.md) — как тестировать потребителя поверх кита.

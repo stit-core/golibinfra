@@ -7,7 +7,7 @@ TTL, атомарные `SetNX` (резерв/lock), `GetDel` (одноразо�
 типизированные `GetJSON[T]`/`SetJSON[T]`, `IdempotencyStore` для
 `httpkit.Idempotency`, `MemoryCache` и health-проба для `/ready`.
 
-Kit — про доступ к Redis и сериализацию; политику ключей и TTL определяет
+Кит — про доступ к Redis и сериализацию; политику ключей и TTL определяет
 потребитель.
 
 Требуется **Redis >= 7.0**: TTL набора тега поддерживается через `PEXPIRE … GT`.
@@ -97,7 +97,7 @@ Instrumentation-scope `git.stit.tech/stit-core/golibinfra/cachekit`, глоба�
 |---|---|---|---|
 | `cache_commands_total` | Int64 Counter | `cmd`, `result` | Команды по имени; `result` — `ok`, `miss` (`redis.Nil`), `error` |
 | `cache_command_duration_seconds` | Float64 Histogram (`s`) | `cmd` | Round-trip команды; общие бакеты длительности |
-| спан `redis <cmd>` | Client span | `db.system.name=redis`, `db.operation.name` (= `cmd`), `db.operation.batch.size` (пайплайн от двух команд) — semconv v1.41, как у natskit и httpclient | Латентность Redis внутри трейса запроса; статус `Error` на ошибке, `redis.Nil` — не ошибка |
+| спан `redis <cmd>` | Client span | `db.system.name=redis`, `db.operation.name` (= `cmd`), `db.operation.batch.size` (пайплайн от двух команд) — semconv v1.41, как у natskit и httpclient | Латентность Redis внутри трассы запроса; статус `Error` на ошибке, `redis.Nil` — не ошибка |
 
 `cmd` — имя команды go-redis: `get`, `set` (и `Set`, и `SetNX`), `getdel`,
 `unlink` (`Delete`), `evalsha`/`eval` (`SetWithTags`, `CompareAndDelete`,
@@ -232,7 +232,7 @@ Redis; когда членств становится больше `WithMaxKeys`
 
 ## Тестирование
 
-Интеграционные тесты поднимают Redis через `testkit.StartRedis`: в `-short`
+Интеграционные тесты поднимают Redis через `testkit.StartRedis`: под `-short`
 пропускаются, без Docker падают; `MemoryCache`, хук наблюдаемости,
 `Config.Validate`, `Module` (и без потребителя `Cache`) и работа с закрытым клиентом
 покрыты unit-тестами, лог go-redis при отказе пула — записью `WARN` логгера кита.
@@ -262,8 +262,8 @@ go test -race ./cachekit/...          # + Redis в testcontainers
   Дедлайн `ctx` доходит до сокета, поэтому HTTP-хендлер с бюджетом 500ms не ждёт
   зависший Redis три секунды. `ctx` без дедлайна ограничен только таймаутами.
 - **`SetNX`, `GetDel`, `CompareAndDelete`, `CompareAndSet` не повторяются.** Они
-  идут вторым пулом того же сервера без повторов go-redis: ответ, не пришедший за
-  таймаут, при повторе увидел бы эффект первой попытки — `SetNX` единственного
+  идут вторым пулом того же сервера без повторов go-redis: повтор команды, не получившей
+  ответа за таймаут, увидел бы эффект первой попытки — `SetNX` единственного
   писателя ответил бы «занято», `GetDel` — промахом, хотя значение уже снято.
   Вместо ложного ответа — ошибка; применилась ли первая попытка, неизвестно, как
   у любого таймаута. `Get`, `Set`, `Delete`, теги и `Ping` повторяются

@@ -9,7 +9,7 @@ import "git.stit.tech/stit-core/golibinfra/testkit/anthropictest"
 
 ## `Stub` — фейк `anthropickit.API`
 
-`Stub` реализует весь интерфейс `anthropickit.API`. Подменяй нужные `*Func`-поля;
+`Stub` реализует весь интерфейс `anthropickit.API`. Подменяйте нужные `*Func`-поля;
 незаданные методы отдают безопасные дефолты.
 
 | Поле | Подменяет | Дефолт (если поле `nil`) |
@@ -84,7 +84,7 @@ resp, _ := st.Final()
 - Горутины — как у боевого стрима: `Next`/`Event`/`Err`/`Final` из одной,
   `Close` и `Usage` из любой, поэтому тест cancel-пути проходит под `-race`.
 
-Подменив `Stub.StreamFunc` на возврат `ScriptStream`, скриптуешь поток для всего
+Подменив `Stub.StreamFunc` на возврат `ScriptStream`, скриптуете поток для всего
 сервиса.
 
 ## `ScriptStreamErr` — обрыв посреди стрима

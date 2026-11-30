@@ -1,7 +1,7 @@
 # pgkit — конфигурация
 
 Все значения читаются из окружения ридером ENV китов ([корневой README § Стабильность API](../../README.md#стабильность-api)). `Module` и
-`MigrateModule` сами Config'и **не** provide'ят — caller регистрирует фабрики
+`MigrateModule` сами Config'и **не** провайдят — caller регистрирует фабрики
 (`NewPoolConfig`, `NewReplicaConfig`, `NewMigrateRunnerConfig`) или собирает
 App-структуру (см. [architecture.md § fx-композиция](architecture.md)).
 
@@ -77,9 +77,9 @@ lifetime/idle, `HealthCheck`, `ConnectTimeout`, `OTelTrace`, сессионны�
 | `PG_MIGRATE_LOCK_TIMEOUT` | `LockTimeout` | `time.Duration` | `5s` | `lock_timeout` соединения мигратора: столько оператор миграции ждёт блокировку таблицы — и столько же за ним стоят запросы к ней; не дождался — миграция падает |
 
 DSN для миграций `MigrateModule` берёт из `PoolConfig.DSN` (тот же `PG_DSN`).
-Он же становится таймаутом коннекта мигратора. `Validate` требует
-`PG_MIGRATE_TIMEOUT > 0`, `PG_MIGRATE_LOCK_TIMEOUT > 0` и `PG_MIGRATIONS_PATH` без
-окружающих пробелов; несуществующий или пустой каталог — ошибка старта.
+Дедлайн `PG_MIGRATE_TIMEOUT` становится и таймаутом коннекта мигратора. `Validate`
+требует `PG_MIGRATE_TIMEOUT > 0`, `PG_MIGRATE_LOCK_TIMEOUT > 0` и `PG_MIGRATIONS_PATH`
+без окружающих пробелов; несуществующий или пустой каталог — ошибка старта.
 
 **Отказ миграции.** Дедлайн `PG_MIGRATE_TIMEOUT` и `PG_MIGRATE_LOCK_TIMEOUT` обрывают
 оператор, и миграция падает с версией `dirty=true`, как любой упавший файл: следующий
@@ -94,7 +94,7 @@ DSN для миграций `MigrateModule` берёт из `PoolConfig.DSN` (т
 **`PG_MIGRATE_TIMEOUT` и `fx.StartTimeout`.** Хук `OnStart` работает под
 меньшим из двух дедлайнов, поэтому `fx.StartTimeout` (по умолчанию 15 с) должен
 покрывать `PG_MIGRATE_TIMEOUT` плюс остальной старт — иначе миграции обрывает
-fx, а не kit.
+fx, а не кит.
 
 ## Public API
 
@@ -102,7 +102,7 @@ fx, а не kit.
 `pgkit.MigrateRunnerConfig` — **part of public API**. Переименование полей,
 смена envconfig-тегов или типов = breaking change: выпускается minor-релизом,
 помечается `!` в Conventional Commit и строкой миграции в аннотации тега
-(см. корневой [README § Версионирование](../../README.md)).
+(см. корневой [README § Версионирование](../../README.md#версионирование)).
 
 ## Тюнинг пула
 

@@ -135,7 +135,7 @@ func (e *LockedError) RetryAfter() time.Duration { return e.Wait }
 получает сохранённый ответ (`Idempotent-Replayed: true`, воспроизводятся
 `Content-Type`, `Location`, `ETag`, `Content-Language`, `Content-Disposition`,
 `Cache-Control`; тело ошибки — с `request_id` исходного запроса). Тот же ключ с другим методом, путём, query или телом → `422
-IDEMPOTENCY_KEY_REUSED`; параллельный повтор, пока первый выполняется → `409
+IDEMPOTENCY_KEY_REUSED`; параллельный повтор, пока первый выполняется, → `409
 IDEMPOTENCY_IN_PROGRESS`. Ответы `5xx` и «не выполнено, повторите» (`408`, `409`, `425`,
 `429`) не сохраняются — повтор исполняет запрос заново; запрос или ответ больше
 `MaxBodyBytes` идёт без идемпотентности, ошибка store — строка лога
@@ -227,7 +227,7 @@ HTTP_TRUST_PROXY_HOPS=1                   # один доверенный про
 ```
 
 За reverse-proxy с `HTTP_TRUST_PROXY_HOPS=0` все клиенты приходят с адреса прокси и
-делят один bucket (строка Warn подсказывает настройку); с `N` IP клиента — N-я справа
+делят один bucket (строка WARN подсказывает настройку); с `N` IP клиента — N-я справа
 запись `X-Forwarded-For`, которую дописали прокси. Без прокси перед сервисом — только
 `0`. Тот же адрес — для аудита и антибрутфорса, свой middleware не нужен:
 
@@ -382,7 +382,7 @@ healthkit.ProvideProbe(func(s *Sync) healthkit.Probe { return healthkit.New("syn
 Пробы выполняются параллельно, каждая — не дольше `HTTP_READY_PROBE_TIMEOUT`.
 Любая упавшая → `503` с телом
 `{"status":"unhealthy","probes":[{"name":"pgkit","status":"down"}]}`; текст
-ошибки — в логе. panic пробы — тоже `down` и ERROR `readiness probe panicked` со
+ошибки — в логе. Panic пробы — тоже `down` и ERROR `readiness probe panicked` со
 стеком, процесс жив. С начала остановки `/ready` отвечает `503
 {"status":"draining"}`. В OpenAPI оба тела 503 описаны у `/ready` вместе с `APIError`
 дедлайна запроса ([architecture.md § Health / readiness](architecture.md#health--readiness)).
@@ -459,8 +459,8 @@ func stream(w http.ResponseWriter, r *http.Request) {
 `ResponseController.SetWriteDeadline`). Дедлайн запроса `HTTP_REQUEST_TIMEOUT` не получает
 GET с `Accept: text/event-stream` (`EventSource` шлёт) или `Upgrade` (WebSocket) к маршруту
 потока — операции `sse.Register` (ответ `text/event-stream` в её описании) или маршруту мимо
-huma; обычной операции huma заголовок клиента дедлайна не снимает. Поток без этого заголовка и
-поток на POST ctx отменит на дедлайне — поток делают GET-маршрутом. На
+huma; обычной операции huma заголовок клиента дедлайна не снимает. У потока без этого заголовка и
+у потока на POST ctx отменяется на дедлайне — поток делают GET-маршрутом. На
 остановке поток держит соединение до дедлайна `HTTP_SHUTDOWN_TIMEOUT`, затем ctx
 запроса отменяется — и у WebSocket на захваченном соединении: обработчик, который
 слушает `r.Context()`, завершается сам.

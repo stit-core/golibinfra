@@ -2,10 +2,10 @@
 
 # golibinfra
 
-### Инфраструктурные Go-kit'ы с observability из коробки
+### Инфраструктурные Go-киты с observability из коробки
 
 Набор переиспользуемых Go-библиотек для сервисов экосистемы stit:
-auth, БД, messaging, кэш, аудит, storage, AI-клиент. Каждый kit подключается
+auth, БД, messaging, кэш, аудит, storage, AI-клиент. Каждый кит подключается
 независимо: кит с конфигом или ресурсом отдаёт `fx`-модуль, инструментация — OTel
 по умолчанию. Импортируется как Go-модуль из бизнес-репозиториев.
 
@@ -209,7 +209,7 @@ grpclog → logkit) наружу не экспортируются.
 `otel.Meter`/`otel.Tracer`), а `logkit` пишет структурный лог в stdout и, при
 подключённом `telemetry`, в OTLP. Пока приложение не зарегистрирует
 `MeterProvider`/`TracerProvider`, инструменты — **no-op** (записи молча
-отбрасываются, kit не падает). Экспорт и бэкенд — ответственность
+отбрасываются, кит не падает). Экспорт и бэкенд — ответственность
 потребителя: либо готовый opt-in кит `telemetry` (OTLP HTTP-экспортёры всех
 трёх сигналов, endpoint/Bearer из env), либо собственная проводка OTel SDK.
 
@@ -275,7 +275,7 @@ logins.Add(ctx, 1, metric.WithAttributes(attribute.String("result", "ok")))
 
 Точный перечень сигналов кита (метрики — имена, типы, labels; спаны) живёт в его
 README § Observability — у сложных китов в `docs/observability.md`. Там же
-помечено, что эмитится opt-in (например `outbox_lag_seconds` / `outbox_pending_count`
+помечено, что эмитится opt-in (например, `outbox_lag_seconds` / `outbox_pending_count`
 — только при подключённом `BacklogReporter`).
 
 ## Стабильность API
@@ -363,10 +363,10 @@ Go старше неё скачивает названный в ней, Go но�
 сверяют с ними бинарь из PATH и на другой версии отказывают (ставит `make tools`). `make lint` до
 прогона проверяет схему `.golangci.yml` и набор включённых линтеров и форматтеров по эталону
 `scripts/linters.txt` — линтер, снятый из `enable`, не проходит, как и `//nolint` с именем
-линтера вне `enable` (такая директива ничего не подавляет, а `nolintlint` её не видит). В коде вне тестов и `scripts/`
-forbidigo не пускает `fmt.Print*`, `print`/`println`, пакет `log`, функции `slog` с логгером по
-умолчанию, `http.DefaultClient` и `http.Get`/`Head`/`Post`/`PostForm`; образ с тегом `:latest` в
-Go-коде ловит тест `testkit` (`TestImageTagsArePinned`).
+линтера вне `enable` (такая директива ничего не подавляет, а `nolintlint` её не видит). В коде
+вне тестов и `scripts/` forbidigo не пускает `fmt.Print*`, `print`/`println`, пакет `log`, функции
+`slog` с логгером по умолчанию, `http.DefaultClient` и `http.Get`/`Head`/`Post`/`PostForm`; образ
+с тегом `:latest` в Go-коде ловит тест `testkit` (`TestImageTagsArePinned`).
 
 Push проходит тот же гейт: pre-push (`scripts/git-hooks/pre-push`) гоняет весь `make check` на
 верхнем коммите каждого пушимого ref'а в свежем worktree — по дереву и `Makefile` самого коммита,
@@ -405,11 +405,11 @@ bash -c 'make check'`): читают `cat` и `sed -n`, алиасы — `git co
 `xargs`; `chmod -R` и `find … -exec` с каталога выше хуков; алиас и `include`, заведённые в
 конфиге git заранее, и команды в нём (`core.pager`), правку `.git/config` и снятие секции `core`;
 `git send-pack`; push из клона или worktree, где хуков нет; кавычку, открытую строкой выше, и
-маркер heredoc внутри кавычек; правку инструментами Edit и Write. Гейт и хуки не ловят подставной бинарь в `PATH` (`make`, `go`, `git`; версию по
-build info сверяют только у `golangci-lint`, `govulncheck` и `apidiff`). Такой обход — правка
-гейта (`CLAUDE.md § Границы`). Поведение хуков, guard, его проводку в `.claude/settings.json` и
-самозащиту `make check` — от флагов и переменных make и от окружения оболочки — держит
-`scripts/gate_test.go`.
+маркер heredoc внутри кавычек; правку инструментами Edit и Write. Гейт и хуки не ловят
+подставной бинарь в `PATH` (`make`, `go`, `git`; версию по build info сверяют только у
+`golangci-lint`, `govulncheck` и `apidiff`). Такой обход — правка гейта (`CLAUDE.md § Границы`).
+Поведение хуков, guard, его проводку в `.claude/settings.json` и самозащиту `make check` — от
+флагов и переменных make и от окружения оболочки — держит `scripts/gate_test.go`.
 
 Дополнительно: `make coverage` (покрытие `-short` + сводка), `make bench`
 (бенчмарки), `make fuzz` (короткий прогон каждого Fuzz-таргета, `FUZZTIME=10s`),

@@ -1,10 +1,10 @@
 # golibinfra — гайд для агентов
 
-Набор инфраструктурных Go-библиотек («кит'ов») для сервисов stit: observability,
+Набор инфраструктурных Go-библиотек («китов») для сервисов stit: observability,
 auth, БД, messaging, кэш, аудит и т.д. Не сервис и не stack — модули, которые
 импортирует бизнес-репо (`go get git.stit.tech/stit-core/golibinfra@vX.Y.Z`).
 
-Этот файл — **ядро (always-on) + роутер**. Полная human-доку — `README.md`
+Этот файл — **ядро (always-on) + роутер**. Документация для людей — `README.md`
 (использование, observability, стабильность API, версионирование). Контекстные
 правила — `.claude/rules/` (path-scoped). Процедуры — `.claude/skills/`. Планы —
 `.claude/plans/` (skill `/plan`).
@@ -18,10 +18,10 @@ golibinfra не форкается: `<org>/backend` (форк `go-backend-templa
 уходит только тег (`/release`): обновление зависимости и миграцию по аннотации тега
 потребитель делает своей обвязкой, выкатку образа — `<org>/infra` (`make bump`).
 
-Сюда приходят прямым заходом — сопровождать библиотеку — или с задачей из сервис-репо:
-generic-примитив, которого нет в ките, `go-backend-template` оформляет как PR в golibinfra.
-Работа здесь идёт обвязкой этого репо, гейт — `make check`. Канон карты репо и
-операционного флоу — `docs/reference/ecosystem.md` репо `project-infra-template-compose`
+Сюда приходят прямым заходом — сопровождать библиотеку — или с задачей из сервис-репо: нужного
+generic-примитива нет в китах — `go-backend-template` заводит план здесь, а после тега поднимает
+у себя версию golibinfra. Работа здесь идёт обвязкой этого репо, гейт — `make check`. Канон карты
+репо и операционного флоу — `docs/reference/ecosystem.md` репо `project-infra-template-compose`
 (в workspace — `../project-infra-template-compose/docs/reference/ecosystem.md`).
 
 ## Маршрут задачи
@@ -33,7 +33,7 @@ generic-примитив, которого нет в ките, `go-backend-templ
 | Упало или баг | регрессионный тест, воспроизводящий дефект → фикс, одним коммитом | красный `make check`, гонка в ките, дефолт не по доке |
 | Больше одного коммита; breaking для потребителя (сигнатуры, дефолты, имена метрик, envconfig-теги); миграция кита; вход, сессии, токены, маски логов; фаза программы из хаба | `/plan` — план в `.claude/plans/` (бэклог — `backlog.md`), его шаги идут по этой же таблице | `Revoke` отдаёт владельца сессии; колонка в схеме outbox |
 | Новый кит | `/add-kit` — scaffold по конвенциям: `Module`/fx, observability, envconfig, README кита, строка в корневом README, testkit-сабпакет | «нужен переиспользуемый кит для X» |
-| Выпуск версии | `/release` — `make gate-clean` → `make release-diff` → аннотированный тег с release notes → push → гайд консьюмеру | «релизим vX.Y.Z» |
+| Выпуск версии | `/release` — `make gate-clean` → `make release-diff` → аннотированный тег с release notes → push → гайд потребителю | «релизим vX.Y.Z» |
 | Правка существующего кита в один коммит | напрямую; меняется поведение — сначала тест | опция конструктора, текст README кита |
 
 ## Команды (gate перед claim «готово»)
@@ -120,7 +120,7 @@ make-окружения вызывающего и с холодным кешем
 
 Киты инструментированы OTel и эмитят метрики/спаны через **глобальные** провайдеры
 (`otelkit.Meter`/`otelkit.Tracer` поверх `otel.Meter`/`otel.Tracer`); без
-зарегистрированного `MeterProvider`/`TracerProvider` инструменты — no-op, kit не
+зарегистрированного `MeterProvider`/`TracerProvider` инструменты — no-op, кит не
 падает. Экспорт и бэкенд — `telemetry` или собственная проводка OTel SDK на
 стороне потребителя. Подробно — `README.md § Observability`.
 
@@ -177,7 +177,7 @@ make-окружения вызывающего и с холодным кешем
 
 - **gofumpt + golangci-lint** (`.golangci.yml`).
 - **fx-first.** Кит с конфигом или ресурсом отдаёт `Module` (`fx.Option`; у хранилищ —
-  в `pgstore`, дополнительные — `MigrateModule`, `FactoryModule`); консьюмер собирает
+  в `pgstore`, дополнительные — `MigrateModule`, `FactoryModule`); потребитель собирает
   `App` из них. Хелперы без состояния (`ptrkit`, `mapkit`, `idkit`, `bizmetric`, `archkit`) и
   `healthkit` (`ProvideProbe`) модуля не имеют. Прямой `New*()` без fx допустим, но менее
   идиоматичен.
@@ -222,7 +222,7 @@ make-окружения вызывающего и с холодным кешем
   OpenAPI, кроме описаний шаблонов, от языка не зависят. Тексты логов и ошибок Go — английские,
   sentinel'ы `errors.New("<kit>: …")`, обёртки `fmt.Errorf("<kit>: …: %w", err)`; комментарии и
   doc-comment'ы — русские, как в окружающем коде.
-- **Observability by default.** Новый kit эмитит метрики/спаны через `internal/otelkit`;
+- **Observability by default.** Новый кит эмитит метрики/спаны через `internal/otelkit`;
   resource attrs и экспорт настраивает потребитель.
 - **Минимум зависимостей.** Перед новым import — проверь stdlib + существующие deps;
   каждый новый import обсуждается с пользователем. Одна библиотека на задачу
@@ -253,7 +253,7 @@ make-окружения вызывающего и с холодным кешем
 ### Делать всегда
 - Перед claim «готово» — `make check` зелёный; перед тегом — `make gate-clean`
   (§ Команды).
-- Новый kit — через `/add-kit`: без собственного `README.md` кита (+ `docs/` у сложного)
+- Новый кит — через `/add-kit`: без собственного `README.md` кита (+ `docs/` у сложного)
   и строки-индекса в `README.md § Пакеты` потребитель его не найдёт. Строку кита, сабпакета
   testkit и пакета `internal/` в `README.md` и карте пакетов требует `TestDocsNameEveryPackage`,
   состав `make check` в доках — `TestDocsListGateSteps`.

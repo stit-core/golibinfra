@@ -3,11 +3,11 @@
 Фасад поверх [pgx/v5](https://github.com/jackc/pgx): пул соединений
 (`pgxpool`), `Transactor` с проброской транзакции через `context`, migrate-runner
 поверх [golang-migrate](https://github.com/golang-migrate/migrate), маппинг
-pg-ошибок в булевы предикаты, health-probe и опциональная read-replica. Пул
+pg-ошибок в булевы предикаты, health-пробы и опциональная read-replica. Пул
 инструментируется метриками `pg_pool_*` и спанами через
 [otelpgx](https://github.com/exaring/otelpgx).
 
-Kit даёт сервису соединение, надёжность пула и атомарность записи; SQL, схема и
+Кит даёт сервису соединение, надёжность пула и атомарность записи; SQL, схема и
 доменные репозитории — на стороне потребителя.
 
 ## Слои
@@ -37,7 +37,7 @@ ReplicaConfig ──► ReadWriteDB { Master, Replica }
 Нулевое значение размера или таймаута пула означает **дефолт pgxpool**: оно не
 переносится в `pgxpool.Config`. WHY: перенесённые нули ломают пул изнутри —
 `HealthCheckPeriod = 0` роняет процесс паникой `time.NewTicker(0)` из фоновой
-горутины, `MaxConnLifetime = 0` протухает каждое соединение к первому
+горутины, с `MaxConnLifetime = 0` каждое соединение протухает к первому
 health-check'у, `MaxConns = 0` отвергается puddle. `PoolConfig{DSN: dsn}` обязан
 быть рабочим пулом, а не миной.
 
@@ -96,7 +96,7 @@ type Transactor interface {
   `ReadOnly`, `Deferrable`).
 - **Commit/Rollback.** Если `fn` вернула ошибку — `Rollback`; ошибка `fn`
   пробрасывается как есть (сохраняя sentinel'ы), а ошибка отката **присоединяется**
-  через `errors.Join`, не подменяя причину. Не присоединяются два случая:
+  через `errors.Join`, не подменяя причину. Не присоединяется она в двух случаях:
   `pgx.ErrTxClosed` (транзакция уже завершена) и отменённый `ctx` вызывающего —
   pgx уничтожает соединение при отмене запроса, поэтому «rollback: conn closed»
   там гарантирован и уводит от настоящей причины. Если `fn` успешна — `Commit` на
@@ -215,7 +215,7 @@ keyword/value, а `lib/pq` в зависимости не приходит. Со
 `golibinfra-migrate`) на отдельном соединении; lock снимается в `defer`. Имена
 источников проверяются на уникальность. WHY: при нескольких инстансах сервиса,
 стартующих одновременно, миграции должен применять ровно один — остальные ждут
-на advisory-lock и находят схему уже применённой, а не гонятся за неё.
+advisory-lock и находят схему уже применённой, а не гонятся за ней.
 
 Ожидание lock'а ограничено дедлайном `ctx`: `pg_advisory_lock` сам ждёт
 бесконечно, поэтому дедлайн — единственный выход из очереди; `lockTimeout` к этому
@@ -268,10 +268,10 @@ type ReadWriteDB struct {
 
 `ReadWriteDB.Read()` отдаёт реплику, `Write()` — мастер. Если реплика не задана
 (`NewReadWriteDB(master, nil)` или пустой `PG_REPLICA_DSN`), `Read()` тоже
-возвращает мастер — код read/write-split пишется один раз и работает в обоих
+возвращает мастер — код read/write-split пишется один раз и работает в обеих
 топологиях.
 
-WHY роутинг — explicit, а не автоматический: kit не парсит SQL и не решает за
+WHY роутинг — explicit, а не автоматический: кит не парсит SQL и не решает за
 вас, какой запрос куда. Потребитель сам выбирает `rw.Read()` для запросов,
 которые терпят репликационный лаг, и `rw.Write()` — для всего остального
 (включая read-after-write в рамках одной операции). Подробности и подводные
@@ -287,7 +287,7 @@ WHY роутинг — explicit, а не автоматический: kit не 
 
 ## fx-композиция (`module.go`, `migrate_module.go`)
 
-`Module` provide'ит граф:
+`Module` провайдит граф:
 
 - `newPoolWithLifecycle` — primary `*pgxpool.Pool`: `NewPool` и хук — `OnStart` регистрирует
   метрики (`InstrumentPool(pool, RolePrimary)`), `OnStop` снимает регистрацию, закрывает пул и
@@ -311,7 +311,7 @@ WHY роутинг — explicit, а не автоматический: kit не 
 
 Метрики идут в глобальный `otel.Meter` (`internal/otelkit`): без
 `MeterProvider` инструменты — no-op, `Module` при этом поднимается. Config'и
-`Module` не provide'ит — это делает caller (App-структура или
+`Module` не провайдит — это делает caller (App-структура или
 `fx.Provide(pgkit.NewPoolConfig)`), единообразно с остальными китами; логгер —
 `logkit.Logger` из графа.
 `MigrateModule` — отдельный модуль (см. выше), ему нужны `PoolConfig` и

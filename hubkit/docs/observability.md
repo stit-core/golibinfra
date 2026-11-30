@@ -72,7 +72,7 @@ Meter: `git.stit.tech/stit-core/golibinfra/hubkit/sso` и
 (защита от зацикливания, тик завершается).
 
 `sso.RegisterIdentityLogAttr()` (вызывается `sso.Module`) добавляет в каждую
-запись лога поле `user_id` — `employee_id` сессии, а при его отсутствии `sub`.
+запись лога поле `user_id` — `employee_id` сессии, а при его отсутствии — `sub`.
 
 ## Health-проб нет — осознанно
 

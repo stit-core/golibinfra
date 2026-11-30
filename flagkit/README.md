@@ -12,7 +12,7 @@ remote-источников и динамического refresh: набор ф
 import "git.stit.tech/stit-core/golibinfra/flagkit"
 ```
 
-Версия и `go get` — см. [корневой README § Использование в проекте](../README.md).
+Версия и `go get` — см. [корневой README § Использование в проекте](../README.md#использование-в-проекте).
 
 ## Быстрый старт
 
@@ -81,7 +81,7 @@ var ErrConfig = errors.New("flagkit: invalid config")
 `flagkit.Config` — **part of public API**. Имя поля `Definitions`, его тип и
 envconfig-тег `FEATURE_FLAGS` менять = breaking change: выпускается
 minor-релизом, помечается `!` в Conventional Commit и строкой миграции в
-аннотации тега (см. [корневой README § Версионирование](../README.md)).
+аннотации тега (см. [корневой README § Версионирование](../README.md#версионирование)).
 
 ### Формат значения `FEATURE_FLAGS`
 
@@ -113,7 +113,7 @@ FEATURE_FLAGS=foo=true,bar=baz,booltrue=1
 
 ## Observability
 
-Кит **ничего не эмитит**: ни метрик, ни спанов, ни логов. Чтения флагов — это
+Кит **ничего не эмитит**: ни метрик, ни спанов, ни логов. Чтение флагов — это
 доступ к in-memory map без I/O. Если нужно знать, какие флаги активны, логируйте
 `Store.Names()` (или сырую `Config.Definitions`) на старте средствами
 потребителя.
@@ -130,7 +130,7 @@ FEATURE_FLAGS=foo=true,bar=baz,booltrue=1
 | `NewEnvStore(cfg)` | Конструктор `*EnvStore` | Прямое использование вне fx (передать `Config` руками) |
 | `Config` | Конфиг с единственным полем `Definitions` | Заполняется из ENV (`NewConfig`) |
 | `Config.Validate()` | Проверка формата без построения стора | Валидация App-конфига, собранного не через `NewConfig` |
-| `NewConfig()` | Фабрика `Config` из ENV + `Validate` | Регистрация конфига в fx-графе (`Module` его не provide'ит) |
+| `NewConfig()` | Фабрика `Config` из ENV + `Validate` | Регистрация конфига в fx-графе (`Module` его не провайдит) |
 | `ErrConfig` | Sentinel невалидного `FEATURE_FLAGS` | `errors.Is(err, flagkit.ErrConfig)` в тестах и обработке ошибок старта |
 
 `Bool` и `String` читают один и тот же разобранный набор: `String("foo")` для
@@ -184,6 +184,6 @@ empty.String("anything") // ""
   списки и т.п. возвращаются через `String` и парсятся потребителем.
 - **Стор иммутабелен.** Map заполняется в конструкторе и дальше только читается,
   поэтому конкурентные `Bool`/`String`/`Names` безопасны без синхронизации.
-- **`Module` не provide'ит `Config`.** Однородно с остальными китами: фабрика
+- **`Module` не провайдит `Config`.** Однородно с остальными китами: фабрика
   `NewConfig` экспортирована, но в `Module` не входит — регистрируйте конфиг сами
   (через App-структуру или `fx.Provide(flagkit.NewConfig)`).

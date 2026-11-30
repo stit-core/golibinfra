@@ -11,7 +11,7 @@
   `testkit.RequireDocker(t)`, поэтому под `-short` тест пропускается, а без
   Docker падает). Изоляцию даёт не отдельный сервер, а уникальные имена:
   `nameFor(t)` — стрим по имени теста (у повтора `-count` — с номером прогона:
-  иначе он застал бы стрим и durable-консьюмеров прошлого), `subj(t, "created")` —
+  иначе он застал бы стрим и durable-консьюмеры прошлого), `subj(t, "created")` —
   subject внутри него.
 - `testkit.StartNATS(t, testkit.WithJetStream())` — общая фикстура репо для
   тестов потребителя: контейнер с фиксированным тегом образа, снимается в
@@ -34,7 +34,7 @@ func TestSomething(t *testing.T) {
 `DrainTimeout`). Приложению соединение открывает `natskit.New(name, cfg, log)`
 или `Module(name)`. `logkit.Nop()` гасит логи в тесте; `memLogger`
 (`helpers_test.go`) собирает записи вместе с атрибутами — на нём держатся
-проверки редактирования URL, дрейфа конфига стрима и мёртвых сообщений.
+проверки маскирования URL, дрейфа конфига стрима и мёртвых сообщений.
 
 `jsConfig(streams...)` — конфиг JetStream с `StreamManaged: true`, `MaxAge: 1h`,
 `AckWait: 5s`, `MaxInFlight: 32`; тесты правят нужные поля поверх.
@@ -87,7 +87,7 @@ func TestSomething(t *testing.T) {
 | `TestBus_ConsumerSpanIsChildOfProducer` | consumer-спан — child producer-спана (trace-context через `nats.Header`). |
 | `TestBus_PublishMetricSubjectIsOptIn` | label `subject` publish-метрик появляется только с `WithMetricSubject`. |
 | `TestBus_ProducerSpanNameIsTemplateNotSubject` | имя producer-спана — `natskit.publish` или шаблон из `WithMetricSubject`, не subject с id. |
-| `TestBus_TraceParentContinuesEventTrace` / `TestStreamBus_PublishBatchTraceParent` | `WithTraceParent` (`StreamMsg.TraceParent`): producer-спан — ребёнок контекста события со ссылкой на span публикатора, потребитель — в трассе события. |
+| `TestBus_TraceParentContinuesEventTrace` / `TestStreamBus_PublishBatchTraceParent` | `WithTraceParent` (`StreamMsg.TraceParent`): producer-спан — ребёнок контекста события со ссылкой на спан публикатора, потребитель — в трассе события. |
 | `TestStreamBus_ConsumeMetricsUseFilterSubject` | label `subject` и имя consumer-спана — фильтр подписки, реальный subject — в атрибуте. |
 | `TestStreamBus_Disabled` / `TestNewStreamBus_RejectsInvalidConfig` / `TestNewStreamBus_ChecksFormatWhenDisabled` | выключенный JetStream отдаёт `ErrJetStreamDisabled` (и из `CheckStreams`); невалидный DLQ-subject — `ErrConfig`; формат JetStream-полей проверяется и у выключенного. |
 | `TestStreamBus_CheckStreams` | фильтр, накрытый стримом целиком, проходит; пересечения мало — `ErrNoStream` с фильтром в тексте; без фильтров — только проверка JetStream. |

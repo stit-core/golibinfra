@@ -14,7 +14,7 @@
 import "git.stit.tech/stit-core/golibinfra/archkit"
 ```
 
-Версия и `go get` — см. [корневой README § Использование в проекте](../README.md).
+Версия и `go get` — см. [корневой README § Использование в проекте](../README.md#использование-в-проекте).
 
 ## Быстрый старт
 

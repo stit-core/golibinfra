@@ -6,13 +6,13 @@
 import "git.stit.tech/stit-core/golibinfra/amocrmkit"
 ```
 
-Версию и `go get` — см. [корневой README](../../README.md) § Использование в проекте.
+Версия и `go get` — см. [корневой README § Использование в проекте](../../README.md#использование-в-проекте).
 
 ## Подключение через fx
 
-`Module` provide'ит `*amocrmkit.Client`, забирая из графа `Config`,
+`Module` провайдит `*amocrmkit.Client`, забирая из графа `Config`,
 `httpclient.Config`, `clockkit.Clock` и `logkit.Logger`. Обе конфигурации
-регистрирует caller — `Module` их не provide'ит (та же asymmetry, что в
+регистрирует caller — `Module` их не провайдит (та же asymmetry, что в
 `pgkit`). Общий `*httpclient.Client` приложения кит не использует — собирает
 свой, с лимитером аккаунта на каждую попытку.
 
@@ -33,7 +33,7 @@ app := fx.New(
 `logkit.Module` требует `logkit.Config` в графе, поэтому `logkit.NewConfig`
 регистрируется рядом с остальными.
 
-Минимальные ENV — нет обязательных: `Config` целиком на дефолтах
+Обязательных ENV нет: `Config` целиком на дефолтах
 (`AMOCRM_RATE_RPS=7`, `AMOCRM_MAX_WAIT=5s`, `AMOCRM_HOST_OVERRIDE=""`),
 таймаут/retry/breaker — из `HTTPCLIENT_*`. Подробности —
 [configuration.md](configuration.md).
@@ -168,7 +168,7 @@ pair2, err := c.RefreshToken(ctx, acc, app, pair.RefreshToken)
 1. Новую пару сохраняют **до** того, как ей воспользуются; неудача сохранения =
    потеря интеграции.
 2. Refresh на аккаунт сериализуется. Два параллельных обмена (job + HTTP-хендлер,
-   две реплики) — второй получает `ErrAuth`, и если первая пара не сохранилась,
+   две реплики) — второй получает `ErrAuth`, и, если первая пара не сохранилась,
    аккаунт нужно переавторизовывать вручную.
 
 Кит даёт `RefreshCoordinator` поверх `TokenStore` потребителя — single-flight на

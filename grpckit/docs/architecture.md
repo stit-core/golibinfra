@@ -71,7 +71,7 @@ WHY такого порядка:
 ## otelgrpc StatsHandler
 
 Observability подключается одним `grpc.StatsHandler(otelgrpc.NewServerHandler(...))`
-— не интерсептором. Handler сам ведёт server-span и эмитит метрику длительности
+— не интерсептором. Хендлер сам ведёт server-span и эмитит метрику длительности
 RPC (`rpc.server.*`), читая meter/tracer из глобальных OTel-провайдеров (без
 зарегистрированного провайдера — no-op; экспорт настраивает потребитель).
 Опции хендлера (фильтр health-вызовов, message events, свой provider) — через
@@ -86,7 +86,7 @@ RPC (`rpc.server.*`), читая meter/tracer из глобальных OTel-п�
 навешивает все стабы до `Serve`. Так `grpckit` не импортирует ни одного `*.pb.go`
 — это держит границу «инфра-lib ↔ домен» из корневого CLAUDE.md.
 
-`Module` **не** provide'ит `Config` (та же asymmetry note, что в `pgkit`):
+`Module` **не** провайдит `Config` (как и `pgkit`):
 приложение само решает, как грузить конфиг. Дешёвый путь —
 `fx.Provide(grpckit.NewConfig)`. `Authenticator` во fx помечен `optional:"true"` —
 нет реализации в графе, auth не навешивается. Пробы из группы `healthkit.probes`

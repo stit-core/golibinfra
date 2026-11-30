@@ -18,13 +18,13 @@ Meter: `git.stit.tech/stit-core/golibinfra/anthropickit` (через
 | `anthropic_api_calls_total` | counter (`Int64Counter`) | `model`, `op`, `status`, `priced` | +1 на вызов метода кита. Ретраи SDK внутри одного вызова — один инкремент. |
 | `anthropic_api_latency_seconds` | histogram (`Float64Histogram`, unit `s`, бакеты `otelkit.LongDurationBuckets()`) | `model`, `op` | Длительность вызова от момента перед запросом до завершения (sync — ответ SDK, stream — исчерпание SSE или `Close`). Включает ретраи. Пишется при любом `status`. |
 | `anthropic_api_tokens_total` | counter (`Int64Counter`) | `model`, `kind` | Токены из `Usage`. По одному добавлению на ненулевой `kind`. `op=count_tokens` токены не пишет — подсчёт не тарифицируется. |
-| `anthropic_api_cost_micros_total` | counter (`Int64Counter`) | `model` | Стоимость в микро-долларах (`USDMicros`) при `cost > 0`; для модели вне прайс-таблицы серия не появляется. |
+| `anthropic_api_cost_micros_total` | counter (`Int64Counter`) | `model` | Стоимость в микродолларах (`USDMicros`) при `cost > 0`; для модели вне прайс-таблицы серия не появляется. |
 
 Шкала гистограммы — `otelkit.LongDurationBuckets()` (до 600 с) вместо общей
 `otelkit.DurationBuckets()` (до 30 с): генерация штатно идёт десятками секунд и
 минутами (дефолтный `ANTHROPIC_TIMEOUT` — 10 минут), и на общей шкале весь хвост
-лёг бы в `+Inf`, где p95 неотличим от p99. Границы общей шкалы расширенная
-продолжает как есть, поэтому сравнение с `_seconds`-метриками других китов на
+лёг бы в `+Inf`, где p95 неотличим от p99. Расширенная шкала продолжает границы
+общей как есть, поэтому сравнение с `_seconds`-метриками других китов на
 дашборде сохраняется.
 
 ### Значения labels
@@ -89,7 +89,7 @@ API не было.
 `http.response.status_code`), дочерний спану кита; trace-context уходит в
 заголовках запроса.
 
-Метрик otelhttp транспорт не эмитит (`MeterProvider` otelhttp — noop): его
+Метрик otelhttp транспорт не эмитит (`MeterProvider` otelhttp — no-op): его
 `http.client.request.duration` в Prometheus совпало бы с
 `http_client_request_duration_seconds` кита `httpclient`. Метрики вызова — `anthropic_api_*`.
 
@@ -99,7 +99,7 @@ API не было.
 
 | Уровень | Сообщение | Когда | Поля |
 |---|---|---|---|
-| `Warn` | `anthropickit: api error` | API вернул ошибку (любой `Err*` c `*anthropic.Error`) в `Complete`/`Stream`/`CountTokens` | `op`, `model`, `status` (HTTP), `type` (тип ошибки API), `request_id`, `retry_after` (если сервер прислал) |
+| `Warn` | `anthropickit: api error` | API вернул ошибку (любой `Err*` с `*anthropic.Error`) в `Complete`/`Stream`/`CountTokens` | `op`, `model`, `status` (HTTP), `type` (тип ошибки API), `request_id`, `retry_after` (если сервер прислал) |
 | `Warn` | `anthropickit: request failed` | транспортная ошибка / таймаут / ошибка SSE-парсинга | `op`, `model`, `error` |
 | `Warn` | `anthropickit: model is absent from the price table, metric label collapsed` | первый вызов с моделью вне прайс-таблицы (по одному на модель) | `model`, `label` |
 | `Debug` | `anthropickit: request canceled` | `ctx` вызова отменён | `op`, `model` |
@@ -119,5 +119,5 @@ API не было.
 `anthropickit` **не** выставляет resource attrs (`service.name`,
 `service.version`, `deployment.environment.name`) — их несёт OTel-resource,
 настроенный потребителем в его проводке OTel SDK. Кит лишь читает meter/tracer
-из глобальных otel-провайдеров; без зарегистрированного `MeterProvider`/
-`TracerProvider` — no-op.
+из глобальных OTel-провайдеров; без зарегистрированного
+`MeterProvider`/`TracerProvider` — no-op.

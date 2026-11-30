@@ -41,7 +41,7 @@ fx.New(
 
 ## Публикация в транзакции
 
-`Publisher.Publish` вызывается внутри той же транзакции, что и доменная запись —
+`Publisher.Publish` вызывается внутри той же транзакции, что и доменная запись, —
 в этом весь смысл паттерна (атомарность факта и его публикации):
 
 ```go
@@ -183,7 +183,7 @@ n, err := outbox.ReviveDead(ctx, outboxkit.ReviveFilter{
 `created_at`); поля соединяются по И, пустой фильтр берёт все dead-строки
 таблицы. Сбрасываются `dead_at`, `attempts`, `last_error` и пауза backoff;
 результат — число оживлённых строк, оно же уходит в `outbox_revived_total`.
-Хранилище без поддержки замены отвечает `outboxkit.ErrNotSupported`.
+Хранилище без поддержки оживления отвечает `outboxkit.ErrNotSupported`.
 
 ## MarkPublished и drain вручную
 

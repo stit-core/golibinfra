@@ -6,7 +6,7 @@
 
 ## Подключение через fx
 
-`Module` provide'ит `*pgxpool.Pool`, `*pgkit.DB`, `pgkit.Transactor` и
+`Module` провайдит `*pgxpool.Pool`, `*pgkit.DB`, `pgkit.Transactor` и
 `*pgkit.ReadWriteDB`; lifecycle закрывает пул(ы) на shutdown. Config'и
 регистрирует caller, логгер берётся из графа (`logkit.Module`).
 
@@ -152,7 +152,7 @@ if pgkit.IsLockNotAvailable(err) {
 
 ### На старте приложения (рекомендуемо)
 
-`MigrateModule` в `OnStart` под advisory-lock применяет источники китов из
+`MigrateModule` в `OnStart` под advisory-lock'ом применяет источники китов из
 fx-группы `pgkit.migrations` (их регистрируют `Module` китов —
 `auditkit/pgstore`, `outboxkit/pgstore`, `bruteforcekit/pgstore`,
 `authnkit/session/pgstore` — и `outboxkit.Instance`), затем каталог приложения из
@@ -250,7 +250,7 @@ func (r *Repo) Create(ctx context.Context, it Item) error {
 }
 ```
 
-Роутинг **explicit** — kit не парсит SQL. Если `PG_REPLICA_DSN` пуст, `Read()`
+Роутинг **explicit** — кит не парсит SQL. Если `PG_REPLICA_DSN` пуст, `Read()`
 тоже идёт на мастер, поэтому read/write-split-код работает и без реплики. Не
 читай через `Read()` то, что только что записал через `Write()` (read-after-write
 не гарантируется из-за лага репликации) — такие чтения веди через `Write()`.

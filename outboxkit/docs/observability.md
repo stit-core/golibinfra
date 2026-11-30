@@ -76,7 +76,7 @@ callback зарегистрирован:
   `MeterProvider` не оставляет.
 - **Вручную** — `Outbox.RegisterBacklogGauges()` (или
   `RegisterBacklogGauges(name, reporter)` для голого `Repository`); сохранить
-  вернувшийся `metric.Registration` и вызвать `Unregister()` на shutdown. Метод
+  вернувшуюся `metric.Registration` и вызвать `Unregister()` на shutdown. Метод
   инстанса всегда отдаёт непустую `Registration` — на репозитории без
   `BacklogReporter` это no-op, проверка на `nil` не нужна.
 
@@ -100,7 +100,7 @@ callback зарегистрирован:
 |---|---|---|
 | ERROR | `outboxkit: event dead` | `instance`, `id`, `subject`, `attempts`, `error` |
 
-Событие больше не доставится — без telemetry `outbox_events_dead_total` — no-op, и запись
+Событие больше не доставится; без telemetry `outbox_events_dead_total` — no-op, и запись
 лога остаётся единственным сигналом. Прочие ошибки тика (публикация, хранилище) `Worker.Run`
 возвращает: их пишет `timerkit` (`timerkit: job error`). Выключенный JetStream и subject'ы
 `WithSubjects` без стрима — ошибка старта, а не запись лога.
@@ -114,7 +114,7 @@ Producer-спан публикации создаёт транспорт `natski
 к Postgres получают per-query спаны `otelpgx` от `pgkit`.
 
 Трасса запроса продолжается через outbox: `pgstore` хранит в строке W3C trace-context
-(`traceparent`, `tracestate`; без baggage) span'а из ctx `Publish`, и producer-спан публикации —
+(`traceparent`, `tracestate`; без baggage) спана из ctx `Publish`, и producer-спан публикации —
 ребёнок этого контекста со ссылкой (link) на спан тика (`natskit.WithTraceParent`); потребитель
 события оказывается в трассе запроса, а решение о сэмплинге — запроса. Строка без
 контекста публикуется в трассе тика.

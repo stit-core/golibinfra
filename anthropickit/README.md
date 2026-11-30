@@ -2,7 +2,7 @@
 
 Клиент Claude поверх [`anthropic-sdk-go`](https://github.com/anthropics/anthropic-sdk-go):
 синхронный (`Complete`) и стриминговый (`Stream`) Messages, нормализованный учёт
-токенов (`Usage`) и подсчитанная стоимость (`Cost` в микро-долларах +
+токенов (`Usage`) и подсчитанная стоимость (`Cost` в микродолларах +
 `CostKnown`) по прайс-таблице, предполётный `CountTokens`. Managed Agents и
 прочую экзотику SDK — через `Raw()`. Кит даёт сервисам единый, декаплированный
 от SDK вход в Claude API с observability-by-default (метрики, спан вызова с
@@ -15,7 +15,7 @@ usage/cost — на стороне потребителя (БД у кита не
 import "git.stit.tech/stit-core/golibinfra/anthropickit"
 ```
 
-Версия и `go get` — см. [корневой README § Использование в проекте](../README.md).
+Версия и `go get` — см. [корневой README § Использование в проекте](../README.md#использование-в-проекте).
 
 ## Быстрый старт
 

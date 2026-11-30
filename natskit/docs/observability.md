@@ -80,7 +80,7 @@ Meter и Tracer: `git.stit.tech/stit-core/golibinfra/natskit` (через
 - **Producer-спан** открывается в `startPublishSpan`, после чего W3C
   trace-context (`traceparent`/`tracestate`) инжектится в `nats.Header`
   публикуемого сообщения. С `WithTraceParent(sc)` (`StreamMsg.TraceParent`) спан — ребёнок
-  контекста события `sc`, а span из `ctx` публикации — ссылка (link) на него: так `outboxkit`
+  контекста события `sc`, а спан из `ctx` публикации — ссылка (link) на него: так `outboxkit`
   продолжает трассу запроса, записавшего событие, а не тика воркера.
 - **Consumer-спан** открывается в `startConsumerSpan`: контекст экстрактится из
   header'ов входящего сообщения, спан стартует как child producer-спана. Так
@@ -102,7 +102,7 @@ Meter и Tracer: `git.stit.tech/stit-core/golibinfra/natskit` (через
 
 Все записи — через `logkit.Logger` инстанса: `Conn`, `Bus` и `StreamBus`
 добавляют к логгеру поле `instance` (`log.With`), поэтому оно есть в каждой
-записи кита. Userinfo в поле `url` редактируется (`nats://xxxxx@host:4222`) —
+записи кита. Userinfo в поле `url` маскируется (`nats://xxxxx@host:4222`) —
 пароль и токен из `NATS_URL` в логи не попадают.
 
 | Уровень | Сообщение | Когда |
@@ -138,7 +138,7 @@ Meter и Tracer: `git.stit.tech/stit-core/golibinfra/natskit` (через
 проверяет `Client.Healthy()`: `nil` при статусе `nats.CONNECTED`,
 `natskit.ErrConnectionClosed` (с `LastError`) после окончательного закрытия
 соединения и ошибка со статусом (`RECONNECTING`, `DRAINING`) в промежуточных
-состояниях. `Module` пробу **не** provide'ит автоматически: в readiness
+состояниях. `Module` пробу **не** провайдит автоматически: в readiness
 имеет смысл класть не каждый инстанс. Регистрация — `natskit.ProvideProbe(name)`:
 
 ```go

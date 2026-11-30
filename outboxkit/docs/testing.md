@@ -9,9 +9,9 @@
 ошибка `Publish`; в тесте событие сравнивают через `json.Unmarshal` в его тип. Как pgstore с
 `OUTBOX_REQUIRE_TX=true`, `Recorder` публикует только в транзакции — транзакции фейка
 `testkit/pgtest`, транзактора домена в тесте; её откат событие выкидывает, как Postgres —
-строку outbox. Вне неё `Publish` отвечает `outboxkit.ErrNoTx`, и под меткой `pgkit.WithTestTx`,
-поставленной самим тестом на `ctx` usecase'а: с ней публикация мимо `Transactor.WithTx` прошла
-бы, и тест не увидел бы ошибку.
+строку outbox. Вне неё `Publish` отвечает `outboxkit.ErrNoTx` — в том числе под меткой
+`pgkit.WithTestTx`, поставленной самим тестом на `ctx` usecase'а: с ней публикация мимо
+`Transactor.WithTx` прошла бы, и тест не увидел бы ошибку.
 
 ## Core: fake Repository / Transport
 
@@ -52,7 +52,7 @@ drain- и maintenance-job'ы, backlog-gauge'и появляются на ста�
 после `Unregister` на стопе, а у графа, который собран без старта или упал на старте раньше
 хука кита, их нет. Проверка старта: выключенный JetStream (заглушка
 `natskit.NewStreamBus` с `Config{}`) валит старт `Module` и `Instance`, фейк с
-`natskit.StreamChecker` получает фильтры `WithSubjects` и его `ErrNoStream` валит старт с
+`natskit.StreamChecker` получает фильтры `WithSubjects`, и его `ErrNoStream` валит старт с
 именем инстанса; `Publish` вне объявленных subject'ов — `ErrSubjectNotDeclared`, тело сверх
 предела — `ErrPayloadTooLarge` (статусы `undeclared_subject`, `payload_too_large`). Фейк-хранилище
 мерит тело как есть (JSON), `pgstore` — JSONB-текст тем же `INSERT`.
@@ -120,7 +120,7 @@ JetStream: старт `Module` — `ErrJetStreamDisabled`, тик в обоих 
   первая держит голову очереди, а `batch` в той же ситуации берёт следующие
   строки;
 - два конкурентных `Worker`'а (`worker_test.go`, транспорт-барьер, который
-  пускает публикацию только когда в неё вошли оба): в `batch` каждое событие
+  пускает публикацию, только когда в неё вошли оба): в `batch` каждое событие
   публикуется ровно один раз и `attempts` считается один раз на строку; в
   `ordered` второй воркер пропускает тик, пока первый публикует, и итоговый
   порядок — порядок вставки;

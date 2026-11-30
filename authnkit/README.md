@@ -1,6 +1,6 @@
 # authnkit
 
-Криптографически-корректные кирпичики для аутентификации: `Hasher` поверх
+Криптографически корректные кирпичики для аутентификации: `Hasher` поверх
 Argon2id (пароль — до `MaxPasswordLen`, 1024 байта), JWT sign/verify на HS256 с типом токена, `iss`/`aud` из конфига и ротацией
 секрета (`HS256JWT`, go-jose; `JWT_ISSUER`, `JWT_AUDIENCE`, `JWT_PREVIOUS_SECRET`),
 TOTP-генератор по RFC 6238 (`TOTPGenerator`), одноразовые непрозрачные токены
@@ -25,7 +25,7 @@ JWT/TOTP, время хэширования/проверки пароля и о�
 import "git.stit.tech/stit-core/golibinfra/authnkit"
 ```
 
-Версия и `go get` — см. [корневой README § Использование в проекте](../README.md).
+Версия и `go get` — см. [корневой README § Использование в проекте](../README.md#использование-в-проекте).
 
 ## Быстрый старт
 

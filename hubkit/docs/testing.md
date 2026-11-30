@@ -77,8 +77,8 @@ m, _ := issuer.NewRefreshManager(cache, refCfg, issuer.WithClock(clock)) // grac
 e, _ := sync.NewEngine(res, f, st, cur, syncCfg, log, sync.WithClock(clock)) // отметка успеха
 ```
 
-`clock.Advance(d)` двигает время без `time.Sleep`; `cachekit.NewMemoryCache(cachekit.WithClock(clock))`
-синхронно истекает записи refresh-контура.
+`clock.Advance(d)` двигает время без `time.Sleep`; записи refresh-контура в
+`cachekit.NewMemoryCache(cachekit.WithClock(clock))` истекают синхронно.
 
 JWKS-сервер `hubtest` отдаёт `Cache-Control: max-age=300`, как настоящий issuer,
 и `hubkit/sso` берёт из него окно свежести набора. Поэтому после

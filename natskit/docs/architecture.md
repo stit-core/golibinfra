@@ -80,7 +80,7 @@ Core NATS не подтверждает доставку: при handler-оши�
 
 `ctx` в `Subscribe`/`SubscribeQueue` ограничивает только регистрацию (отменённый
 ctx → ошибка сразу). Время жизни подписки — `Subscription` и `Close` инстанса:
-привязка к ctx ловила бы `OnStart`-хук fx, чей ctx отменяется сразу после старта.
+привязка к ctx сломалась бы на `OnStart`-хуке fx, чей ctx отменяется сразу после старта.
 
 ## StreamBus (JetStream)
 
@@ -138,7 +138,7 @@ subject одного из них (`SubjectMatches` с фильтром в рол
 ### Consumer reliability
 
 `SubscribeStream(stream, subject, durable, handler)` создаёт/обновляет durable
-pull-консьюмера с `AckExplicitPolicy`, `FilterSubject=subject`,
+pull-консьюмер с `AckExplicitPolicy`, `FilterSubject=subject`,
 `AckWait=NATS_JS_ACK_WAIT`, `MaxAckPending=NATS_JS_MAX_IN_FLIGHT` и запускает
 `Consume`; ошибки pull-цикла (нет heartbeat, консьюмер удалён) логируются
 (`natskit: jetstream consume error`). Обработка каждого сообщения
@@ -167,7 +167,7 @@ invoke(handler): panic → recover (panicked=true), иначе вернуть о
   `Ack` за `AckWait`; без продления живой, но медленный обработчик получал бы
   конкурентный ределивери. `keepInProgress` сдвигает таймер сервера, пока
   обработчик работает, а `HandlerTimeout` (по умолчанию = `AckWait`) — deadline
-  `ctx` обработчика: зависший обработчик получает отмену, возвращает ошибку и
+  `ctx` обработчика: зависший обработчик получает отмену, возвращает ошибку, и
   сообщение идёт по poison-пути. После deadline `InProgress` не шлётся —
   обработчик, игнорирующий `ctx`, получит ределивери, пока висит.
 - **`ErrTerminal`** — обработчик заявляет, что ретрай бессмыслен (чужая схема,
@@ -305,13 +305,13 @@ W3C trace-context (`traceparent`/`tracestate`) ездит вместе с соо
 
 ## fx Module
 
-`Module(name)` provide'ит `*Client`, `Bus` и `StreamBus` одного инстанса и вешает
+`Module(name)` провайдит `*Client`, `Bus` и `StreamBus` одного инстанса и вешает
 `OnStop`-хук с `Client.CloseContext(ctx)` — graceful shutdown в пределах
 `StopTimeout` приложения.
 
 Пустое имя — дефолтный инстанс: `Config` без тега (`fx.Provide(natskit.NewConfig)`).
 Непустое — `Config` под тегом `name:"<name>"` (`natskit.ProvideConfig(name)`
-читает `<NAME>_NATS_*`), и под тем же тегом provide'ятся `*Client`, `Bus`,
+читает `<NAME>_NATS_*`), и под тем же тегом провайдятся `*Client`, `Bus`,
 `StreamBus`. Инстансы не коллизят в графе, приложение с двумя шинами собирается
 штатно:
 
@@ -325,7 +325,7 @@ fx.Provide(fx.Annotate(NewAlertPublisher, fx.ParamTags(`name:"hub"`))),
 вроде `hub/v2` дало бы переменные, которые невозможно задать. `Module` и
 `ProvideConfig` отвергают такое имя `ErrConfig` при сборке графа.
 
-`Probe` модуль **не** provide'ит: в readiness имеет смысл класть не каждый
+`Probe` модуль **не** провайдит: в readiness имеет смысл класть не каждый
 инстанс. Регистрация — `natskit.ProvideProbe(name)` (`""` — дефолтный инстанс): она кладёт
 `healthkit.Probe` в группу `healthkit.probes`. Имя пробы — как у модуля инстанса: `natskit` или
 `natskit:<name>`.
@@ -343,8 +343,8 @@ fx.Provide(fx.Annotate(NewAlertPublisher, fx.ParamTags(`name:"hub"`))),
 - **Подписчик ждёт поток автора, readiness ожидание не отражает.** Поток заводит автор события, и
   сервис, стартовавший раньше соседа, упал бы на подписке — порядок старта сцепил бы сервисы.
   Ожидание — в шине, а не в `SubscribeOnStart`: его получает и подписка без fx, а лог и gauge знают
-  поток, durable и фильтр. `/ready` ожидание не валит: API сервиса от потока соседа не зависит, не
-  готовый инстанс выпал бы из балансировки до старта соседа, а событий ожидание не теряет — автор
+  поток, durable и фильтр. `/ready` ожидание не валит: API сервиса от потока соседа не зависит,
+  неготовый инстанс выпал бы из балансировки до старта соседа, а событий ожидание не теряет — автор
   до появления потока не публикует, новый durable читает поток с начала. Ждущую подписку видно по
   WARN и gauge `nats_subscriptions_waiting`. Опечатка в имени потока тоже ждёт — её ловит тот же
   gauge, а не падение старта.
@@ -358,7 +358,7 @@ fx.Provide(fx.Annotate(NewAlertPublisher, fx.ParamTags(`name:"hub"`))),
   такое сообщение в `Term` до восстановления. Растущая задержка с потолком и
   `MaxDeliver=21` держат его 15 минут, а `Term` получают только `ErrTerminal` и
   исчерпанный бюджет. Сообщение на ретрае держит слот `MaxAckPending`: при сбое
-  зависимости это backpressure, отказ, который ретрай не исправит, — `ErrTerminal`.
+  зависимости это backpressure; отказ, который ретрай не исправит, — `ErrTerminal`.
   `MaxAckPending` выше `MaxInFlight` слот бы не освободил: лишние сообщения ждали бы
   семафор под тикающим `AckWait` и уходили бы на ределивери.
 - **`HandlerTimeout` отдельно от `AckWait`.** `AckWait` — про смерть процесса
@@ -381,7 +381,7 @@ fx.Provide(fx.Annotate(NewAlertPublisher, fx.ParamTags(`name:"hub"`))),
   обработчика.
 - **Backpressure обязателен.** Без семафора всплеск входящих породил бы
   неограниченное число горутин-обработчиков и съел бы память. `MaxInFlight`
-  (default 100) — потолок конкуренции; для JetStream он же `MaxAckPending`.
+  (по умолчанию 100) — потолок конкуренции; для JetStream он же `MaxAckPending`.
 - **panic не роняет процесс.** Обработчик в отдельной горутине обёрнут recover:
   паника одного сообщения логируется со стеком и не валит весь подписчик. В Core
   сообщение при этом теряется; в JetStream — идёт по poison-пути (NAK→…→DLQ/Term).

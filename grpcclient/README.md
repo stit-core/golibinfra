@@ -8,7 +8,7 @@ access-логом, дедлайном по умолчанию, сквозным 
 
 ## Назначение
 
-Kit собирает `*grpc.ClientConn` через `grpc.NewClient` с набором дефолтных
+Кит собирает `*grpc.ClientConn` через `grpc.NewClient` с набором дефолтных
 dial-опций:
 
 - **OTel** — `otelgrpc.NewClientHandler()` как `StatsHandler`: client-спаны и
@@ -120,10 +120,10 @@ var ErrConfig = errors.New("grpcclient: invalid config")
 
 ## Конфигурация
 
-`grpcclient.Config` — **part of public API** (README § Стабильность API). Имена
-полей и `envconfig`-теги стабильны; их изменение — breaking change: выпускается
+`grpcclient.Config` — **part of public API** (корневой README § Стабильность API).
+Имена полей и `envconfig`-теги стабильны; их изменение — breaking change: выпускается
 minor-релизом, помечается `!` в Conventional Commit и строкой миграции в
-аннотации тега (см. [корневой README § Версионирование](../README.md)).
+аннотации тега (см. [корневой README § Версионирование](../README.md#версионирование)).
 
 | Env | Поле | Тип | Default | Назначение |
 |---|---|---|---|---|
@@ -140,7 +140,7 @@ minor-релизом, помечается `!` в Conventional Commit и стр�
 | `GRPC_CLIENT_KEEPALIVE_TIMEOUT` | `Keepalive.Timeout` | `time.Duration` | `20s` | Сколько ждать ack на ping до признания соединения мёртвым. `0` — дефолт |
 
 `GRPC_CLIENT_TARGET` — per-concern endpoint кита: разное значение = разный
-downstream-хост (README § Per-concern endpoints).
+downstream-хост (корневой README § Per-concern endpoints).
 
 ### Правила Validate
 
@@ -169,7 +169,7 @@ downstream-хост (README § Per-concern endpoints).
 ## Observability
 
 `Dial` ставит `otelgrpc.NewClientHandler()` как `grpc.StatsHandler` —
-инструментация целиком на стороне `go.opentelemetry.io/contrib/.../otelgrpc`. Kit
+инструментация целиком на стороне `go.opentelemetry.io/contrib/.../otelgrpc`. Кит
 не определяет собственных метрик и спанов.
 
 | Сигнал | Источник | Что |
@@ -292,4 +292,4 @@ conn, err := grpcclient.Dial(
 - **Keepalive.** `PermitWithoutStream: true` — ping'и идут даже без активных
   стримов; держит соединение живым через идл-таймауты промежуточных прокси.
   Слишком агрессивный `GRPC_CLIENT_KEEPALIVE_TIME` сервер отобьёт политикой
-  `EnforcementPolicy` (`too_many_pings`) — см. § Совместимость keepalive.
+  `EnforcementPolicy` (`too_many_pings`) — см. § Совместимость keepalive с grpckit.

@@ -12,11 +12,12 @@
    эволюции SDK.
 2. **Нормализованный учёт.** `Usage` приводит разрозненные поля SDK
    (cache-creation по TTL, server-tool use, thinking-токены) к одной плоской
-   структуре; `Cost` считает стоимость целочисленно в микро-долларах по
+   структуре; `Cost` считает стоимость целочисленно в микродолларах по
    прайс-таблице, `CostKnown` говорит, была ли модель в таблице.
-3. **Observability-by-default.** Каждый вызов эмитит метрики calls/latency/
-   tokens/cost и спан с `gen_ai.*`-атрибутами, каждый HTTP-запрос к API идёт
-   через otelhttp-транспорт (спан попытки), сбои пишутся в `logkit.Logger`.
+3. **Observability-by-default.** Каждый вызов эмитит метрики
+   calls/latency/tokens/cost и спан с `gen_ai.*`-атрибутами, каждый HTTP-запрос
+   к API идёт через otelhttp-транспорт (спан попытки), сбои пишутся в
+   `logkit.Logger`.
 
 БД у кита нет: хранение запросов/ответов, леджер usage и любые агрегации —
 ответственность сервиса.
@@ -31,7 +32,7 @@
 | `stream.go` | `Stream`-интерфейс, `sseStream` (поверх `ssestream.Stream`), `errStream`, нормализация событий (`translate`), однократная запись метрик в `finish` (исчерпание SSE или `Close`). |
 | `usage.go` | `Usage`, `mapUsage` (из `anthropic.Usage`), `mapDeltaUsage` (из `message_delta`). |
 | `pricing.go` | `USDMicros`, `Price`, `defaultPrices`, `tier`, `priceFor` (алиас + snapshot-id), `Price.cost`, свободная функция `Cost`. |
-| `metrics.go` | `instruments` (4 otel-инструмента через `internal/otelkit`), `callResult`, `record`. |
+| `metrics.go` | `instruments` (4 OTel-инструмента через `internal/otelkit`), `callResult`, `record`. |
 | `spans.go` | Спан вызова (`anthropic.messages`/`anthropic.count_tokens`), `gen_ai.*`-атрибуты, `RecordError`. |
 | `health.go` | Opt-in `Probe` — `healthkit.Probe` поверх `Models.Get(DefaultModel)`. |
 | `errors.go` | Sentinel-ошибки `Err*`, `classify` (HTTP-статус → sentinel). |
@@ -88,7 +89,7 @@ Final() ──► дрейн ок → Response; ошибка → (частичн
 
 ### Предполётный подсчёт (`CountTokens`)
 
-`sdk.Messages.CountTokens` с теми же `Messages`/`System`/`Tools`/`Thinking`/
+`sdk.Messages.CountTokens` с теми же `Messages`, `System`, `Tools`, `Thinking`,
 `ToolChoice`; `observe(op=count_tokens)` пишет calls/latency, но не токены —
 подсчёт не тарифицируется.
 
@@ -98,7 +99,7 @@ Final() ──► дрейн ок → Response; ошибка → (частичн
   имена тегов = public API). `Option` — программная настройка, которая в ENV не
   выражается: кастомный `*http.Client`, прайс-таблица с наценкой,
   override base URL для тестов. Поэтому base URL живёт и в `Config.BaseURL`, и в
-  `WithBaseURL` — опция перекрывает Config.
+  `WithBaseURL` — опция перекрывает `Config`.
 - **Свой HTTP-клиент с otelhttp.** SDK спанов не ведёт, поэтому кит всегда
   передаёт в SDK `*http.Client`, чей транспорт обёрнут в `otelhttp.NewTransport`
   (клиентский спан на каждый HTTP-вызов, trace-context уходит в API). Базовый
@@ -130,7 +131,7 @@ Final() ──► дрейн ок → Response; ошибка → (частичн
   токенов), web-search — за 1000 запросов.
 - **Прайс-таблица — встроенная, но переопределяемая.** `defaultPrices` хранит
   канонные цены Anthropic по алиасам моделей; snapshot-id (`…-YYYYMMDD`) из
-  ответа API резолвится в алиас. Наценка, или новая модель до апдейта кита —
+  ответа API резолвится в алиас. Наценка или новая модель до апдейта кита —
   через `WithPriceTable` (передаётся целиком, не мерджится). Неизвестная модель →
   `Cost=0`, `CostKnown=false`, метрика `priced=false`; fallback решает
   потребитель.
@@ -140,7 +141,7 @@ Final() ──► дрейн ок → Response; ошибка → (частичн
   неизменёнными thinking-блоками этого хода. Остальные блоки SDK (server-tool use
   и т.п.) в нативный ответ не попадают — для них есть `Raw()`.
 - **Кардинальность label `model` ограничивает кит.** Модель приходит от
-  потребителя (в гейтвее — от его клиента), поэтому в метрику она попадает
+  потребителя (в гейтвее — от его клиента), поэтому в метрику она попадает,
   только если есть в прайс-таблице; всё прочее — `model="other"` плюс один
   warn-лог с исходной строкой. Инвариант «потребитель шлёт только модели из
   своего allowlist» так не нужен, а новая модель видна по `priced="false"`.
@@ -161,7 +162,7 @@ Final() ──► дрейн ок → Response; ошибка → (частичн
 - **Проба — opt-in.** `Probe` (`Models.Get(DefaultModel)`) кит не регистрирует
   сам: readiness сервиса, привязанный к стороннему платному API, — решение
   деплоя, а не библиотеки.
-- **fx `Module` не provide'ит `Config`.** Симметрично с остальными китами
+- **fx `Module` не провайдит `Config`.** Симметрично с остальными китами
   (asymmetry note в `pgkit/module.go`): `Config` собирает приложение. Дешёвый
   путь — `fx.Provide(anthropickit.NewConfig)`. Опции (`WithPriceTable` и т.п.) —
   через свой конструктор поверх `New`.

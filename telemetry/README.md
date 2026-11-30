@@ -25,7 +25,7 @@ W3C-propagator и runtime-инструментация. Корневой obs-к�
 - **Runtime-инструментация** — метрики `go.*` через
   `contrib/instrumentation/runtime`.
 - **TextMap-propagator** — `TraceContext` + `Baggage`, в том числе при
-  `OTEL_SDK_DISABLED=true`: сквозной trace-контекст между сервисами не зависит
+  `OTEL_SDK_DISABLED=true`: сквозной trace-context между сервисами не зависит
   от экспорта. Выключенный SDK ставит процессу no-op-провайдер трасс — единственным:
   спан поверх входящего контекста несёт его вниз как пришёл (тот же `trace_id` и то же
   решение о сэмплировании), а вызов без входящего контекста `traceparent` не несёт —
@@ -203,7 +203,7 @@ stderr — так их печатает SDK по умолчанию.
 | `Config` / `(Config) Validate() error` | конфиг bootstrap'а; `ErrConfig` при невалидных значениях |
 | `Headers` / `(*Headers) Decode(string) error` | заголовки OTLP из `OTEL_EXPORTER_OTLP_HEADERS`; `Decode` — разбор значения переменной |
 | `NewConfig() (Config, error)` | ENV + `Validate`; ошибка чтения — `ErrConfig` с именем переменной |
-| `Module` | fx-модуль: Init providers + `Shutdown` на OnStop (ошибка — запись `ERROR` логгера ошибок, `OnStop` — `nil`), `fx.Invoke` внутри. Принимает `Config`, `logkit.Config` и опционально `logkit.RedactConfig`, provide'ит `*Providers` и `log.LoggerProvider`. **Config не provide'ит** |
+| `Module` | fx-модуль: Init providers + `Shutdown` на OnStop (ошибка — запись `ERROR` логгера ошибок, `OnStop` — `nil`), `fx.Invoke` внутри. Принимает `Config`, `logkit.Config` и опционально `logkit.RedactConfig`, провайдит `*Providers` и `log.LoggerProvider`. **Config не провайдит** |
 | `Init(ctx, cfg, opts...) (*Providers, error)` | bootstrap без fx: providers, глобальные провайдеры, propagator, runtime-инструментация |
 | `Option` / `WithErrorLogger(slog.Handler)` | куда уводить ошибки экспорта и внутренние сообщения SDK |
 | `Providers` | `TracerProvider` / `MeterProvider` / `LoggerProvider` (SDK-типы) |

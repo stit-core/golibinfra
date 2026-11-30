@@ -242,7 +242,7 @@ case ok:
 ```
 
 `Verify` принимает код для текущего и `±Skew` соседних 30-секундных окон
-(толеранс к рассинхрону часов).
+(допуск рассинхрона часов).
 
 ### Однократность кода (replay)
 
@@ -253,7 +253,7 @@ store := authnkit.NewMemoryUsedCodeStore() // одна реплика
 ok, err := gen.VerifyOnce(ctx, secret, submittedCode, store)
 ```
 
-Нескольким репликам нужен общий store — например поверх `cachekit.Cache`:
+Нескольким репликам нужен общий store — например, поверх `cachekit.Cache`:
 
 ```go
 type redisUsedCodes struct{ c cachekit.Cache }
@@ -272,7 +272,7 @@ func (r redisUsedCodes) MarkUsed(ctx context.Context, key string, ttl time.Durat
 Ссылка сброса пароля, подтверждение email, refresh-сессия — токен из
 `NewToken`: 256 бит из `crypto/rand` в hex. Пользователь получает токен, база
 хранит `HashToken(token)` (SHA-256): утечка таблицы не даёт действующих токенов.
-Медленный хеш не нужен — у токена полная энтропия.
+Медленный хэш не нужен — у токена полная энтропия.
 
 ```go
 tok := authnkit.NewToken()
@@ -282,11 +282,11 @@ _, err := db.Exec(ctx, `INSERT INTO password_resets (user_id, token_hash, expire
 // UPDATE password_resets SET used_at = NOW() WHERE token_hash = $1 AND used_at IS NULL AND expires_at > NOW()
 ```
 
-Поиск — по хешу в SQL владельца таблицы (`WHERE token_hash = $1`); если хеш
+Поиск — по хэшу в SQL владельца таблицы (`WHERE token_hash = $1`); если хэш
 сравнивается в памяти — `subtle.ConstantTimeCompare`. Погашение — условным
 `UPDATE … WHERE used_at IS NULL`: из параллельных запросов побеждает один. Hex
 длиной 64 logkit маскирует по умолчанию, base64url — нет: свой формат токена
-не заводите.
+не заводи.
 
 ## Сессии refresh
 
@@ -413,7 +413,7 @@ App-структуры — отдельный `fx.Provide` не нужен. Не
 - **`Verify`-ошибка ≠ «пароль неверен».** `Hasher.Verify` возвращает `(false,
   ErrInvalidHash)` при битой/чужой кодировке, `(false, ErrPasswordTooLong)` при пароле
   длиннее `MaxPasswordLen` и `(false, nil)` при несовпадении пароля. Логируй `err`, но
-  пользователю всегда отдавай одинаковый «неверные учётные данные» (не выдавай, какой
+  пользователю всегда отдавай одинаковый ответ «неверные учётные данные» (не выдавай, какой
   именно случай). Исключение — `ErrBusy`: перегрузка, ответ 503 на всех путях пароля.
 - **`maxLength` DTO не заменяет обработку `ErrPasswordTooLong`.** Предел
   `MaxPasswordLen` — в байтах, `maxLength` huma — в символах: пароль не из ASCII проходит

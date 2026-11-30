@@ -29,8 +29,8 @@ fx.New(
 
 ## Authenticator-порт
 
-Auth опционален. Реализуй порт `Authenticator` в сервис-репо (валидация
-bearer-токена + обогащение `ctx` identity) и положи его в fx-граф — `Module`
+Auth опционален. Реализуйте порт `Authenticator` в сервис-репо (валидация
+bearer-токена + обогащение `ctx` identity) и положите его в fx-граф — `Module`
 поднимет `Authenticator` (`optional:"true"`) и навесит auth-интерсептор.
 
 ```go
@@ -42,7 +42,7 @@ type Authenticator interface {
 Контракт:
 
 - Токен берётся из metadata-ключа `authorization`; префикс `Bearer ` снимается
-  (кейс-инсенситивно), голый токен тоже принимается.
+  (без учёта регистра), голый токен тоже принимается.
 - Пустой токен (в том числе заголовок из одного префикса `Bearer `) →
   `codes.Unauthenticated` («missing bearer token») до вызова порта.
 - Ошибка `Authenticate` → `codes.Unauthenticated` с обезличенным текстом

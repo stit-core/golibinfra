@@ -3,7 +3,7 @@
 Тестовый инструментарий golibinfra: testcontainers-обёртки для интеграционных
 тестов (Postgres / NATS / Redis / MinIO) и per-kit test-helper'ы (fake-реализации
 интерфейсов китов, recorder'ы, helper'ы для huma-хендлеров и gRPC). Импортируется
-только из `*_test.go` консьюмеров — в production-граф не попадает.
+только из `*_test.go` потребителей — в production-граф не попадает.
 
 ## Назначение
 
@@ -118,7 +118,7 @@ func TestMigrations_Ladder(t *testing.T) {
 }
 ```
 
-Юнит-helper из сабпакета — fake без контейнера:
+Юнит-helper из сабпакета — фейк без контейнера:
 
 ```go
 func TestPublishesEvent(t *testing.T) {
@@ -224,7 +224,7 @@ MinIO — образ PGSTY Silo: форк MinIO с теми же S3 API, пер�
 ```
 
 - **Postgres** — один сервер (суперпользователь `test`, как у контейнера), у теста — своя база: клон шаблона
-  (`CREATE DATABASE … TEMPLATE`), в который миграции опций применены один раз на набор (имя шаблона — хеш
+  (`CREATE DATABASE … TEMPLATE`), в который миграции опций применены один раз на набор (имя шаблона — хэш
   источников и их файлов, сборка — под advisory lock, упавшая — снимается и отдаёт ошибку миграции); без миграций —
   клон `template1`, как новая база контейнера. После теста база снимается `DROP DATABASE … WITH (FORCE)`.
   `PostgresFixture.Container` — `nil`.
@@ -265,8 +265,8 @@ huma-хендлеры поверх `httpkit`, `idempotencytest` — хранил
 | Сабпакет | Обслуживает | Что даёт |
 | --- | --- | --- |
 | [`anthropictest`](anthropictest/) | `anthropickit` | `Stub` — настраиваемый `anthropickit.API` с безопасными дефолтами; `ScriptStream`, `ScriptStreamErr` (обрыв посреди стрима), `ErrStream`. |
-| [`audittest`](audittest/) | `auditkit` | `Recorder` — in-memory `auditkit.Logger`: `Log` как pgstore берёт пустые `RequestID` и `IP` из ctx (`Entry.Enrich`), валидирует `Entry` теми же правилами (`Entry.Validate`: NUL, не-UTF-8, предел `Metadata` — `auditkit.ErrInvalidEntry`) и хранит копию `Metadata`; запись в транзакции фейка `pgtest` её откат выкидывает, вне транзакции — остаётся, как у pgstore; поле `LogErr` — сбой записи (`&audittest.Recorder{LogErr: err}`: `Log` валидной записи отдаёт его и ничего не сохраняет); запросы `Entries`/`Actions`/`Has`/`Last`/`ByResource` + `Reset`. Чего фейк не повторяет: отменённый `ctx` не читает, а число в `Metadata` вне диапазона `numeric` и время `At` вне диапазона `timestamptz` (годы до 4713 до н. э. и после 294276) принимает — Postgres на них отвечает ошибкой вставки. |
-| [`authntest`](authntest/) | `authnkit` | `DeterministicHasher` (`&authntest.DeterministicHasher{}`) — `authnkit.Hasher` без Argon2: хеш = `"hash:"+plain`; как у боевого, пароль длиннее `authnkit.MaxPasswordLen` — `ErrPasswordTooLong`, строка без `HashPrefix` — `ErrInvalidHash` у `Verify` и `true` у `NeedsRehash`; поле `HashErr` — сбой хэширования, поле `Busy` — полная очередь боевого хэшера (`authnkit.ErrBusy` у `Hash`, `Verify` и `VerifyDummy` в его порядке исходов), `VerifyCalls`/`VerifyDummyCalls` — число проверок пароля, настоящих и холостых; `HashPrefix`, `StripHashPrefix`. |
+| [`audittest`](audittest/) | `auditkit` | `Recorder` — in-memory `auditkit.Logger`: `Log`, как pgstore, берёт пустые `RequestID` и `IP` из ctx (`Entry.Enrich`), валидирует `Entry` теми же правилами (`Entry.Validate`: NUL, не-UTF-8, предел `Metadata` — `auditkit.ErrInvalidEntry`) и хранит копию `Metadata`; запись в транзакции фейка `pgtest` её откат выкидывает, вне транзакции — остаётся, как у pgstore; поле `LogErr` — сбой записи (`&audittest.Recorder{LogErr: err}`: `Log` валидной записи отдаёт его и ничего не сохраняет); запросы `Entries`/`Actions`/`Has`/`Last`/`ByResource` + `Reset`. Чего фейк не повторяет: отменённый `ctx` не читает, а число в `Metadata` вне диапазона `numeric` и время `At` вне диапазона `timestamptz` (годы до 4713 до н. э. и после 294276) принимает — Postgres на них отвечает ошибкой вставки. |
+| [`authntest`](authntest/) | `authnkit` | `DeterministicHasher` (`&authntest.DeterministicHasher{}`) — `authnkit.Hasher` без Argon2: хэш = `"hash:"+plain`; как у боевого, пароль длиннее `authnkit.MaxPasswordLen` — `ErrPasswordTooLong`, строка без `HashPrefix` — `ErrInvalidHash` у `Verify` и `true` у `NeedsRehash`; поле `HashErr` — сбой хэширования, поле `Busy` — полная очередь боевого хэшера (`authnkit.ErrBusy` у `Hash`, `Verify` и `VerifyDummy` в его порядке исходов), `VerifyCalls`/`VerifyDummyCalls` — число проверок пароля, настоящих и холостых; `HashPrefix`, `StripHashPrefix`. |
 | [`bruteforcetest`](bruteforcetest/) | `bruteforcekit` | `bruteforcekit.Guard`-фейки, все держат контракт pgstore: ключ `(subject, ip)` (`bruteforcekit.ErrInvalidKey`) и `Attempt` вне транзакции (`bruteforcekit.ErrInTx`): `Permissive` (всегда пропускает), `Locked{Until}` (всегда заблокирован), `Recorder` (копит вызовы с парами ключей — `Attempts()`/`Successes()`/`Refunds()`), `NewCounting(cfg, clock)` (политика pgstore в памяти: «N попыток → lock», попытка под блокировкой ничего не меняет, истечение окна, `RecordSuccess` стирает историю, `Refund` возвращает попытку и снимает поставленную ею блокировку, истёкшую не трогает — в транзакции фейка `pgtest` откат стёртое и возвращённое возвращает, как у pgstore; единственный, кто сворачивает ключ как pgstore — subject в нижнем регистре, IPv6 по `Config.IPv6Prefix`, — и реализует `bruteforcekit.Cleaner`, но без возраста строк: `Cleanup` снимает и свежие разблокированные). Отменённый `ctx` фейки не читают: pgstore на нём отвечает ошибкой. `RunContract(t, newGuard)` — контрактный набор учёта и возврата попыток (`Config` — кейса; возврат после параллельного успешного входа окно ниже нуля не уводит): его проходят `Counting` и pgstore. |
 | [`cachetest`](cachetest/) | `cachekit` | `RunContract(t, newCache)` — контрактный набор `cachekit.Cache`: промах без ошибки, копии значений, TTL (0 — без срока), `SetNX`, `GetDel`, `CompareAndDelete`, `CompareAndSet` (новый TTL, ключа не создаёт), `Delete`, теги — членство переживает удаление, перезапись и истечение ключа и уходит с `InvalidateByTag` или с набором, набор живёт не меньше самого долгоживущего члена; идемпотентный `Close`. Его проходят Redis-кэш и `cachekit.MemoryCache`. Кейсы истечения ждут реальное время (по 400 мс). |
 | [`grpctest`](grpctest/) | `grpckit` | `StartServer` — bufconn-харнесс: `grpckit.Server` in-process и `*grpc.ClientConn` к нему. |
@@ -288,7 +288,7 @@ huma-хендлеры поверх `httpkit`, `idempotencytest` — хранил
 `pgkit.NewPool` с otelpgx: его спаны и метрики уходят в глобальные провайдеры OTel, когда
 они поставлены. `metrictest` ставит первым `Collect` глобальный `MeterProvider` процесса
 теста (`NewProvider` глобальный провайдер не трогает).
-Контейнерные helper'ы и fake'и сообщают о проблемах только через `t.Fatalf` /
+Контейнерные helper'ы и фейки сообщают о проблемах только через `t.Fatalf` /
 возвращаемые значения. Диагностика testcontainers идёт в `t.Log` — видна с `-v`
 и при падении теста, а не в общий stderr. Это тестовый код — он не часть рантайма
 сервиса.
@@ -319,12 +319,12 @@ huma-хендлеры поверх `httpkit`, `idempotencytest` — хранил
 `t.Fatalf`, а не игнорируется молча; проверка идёт после `RequireDocker`, поэтому
 под `-short` тест пропущен раньше неё.
 
-`Container` в каждой fixture доступен напрямую — для дополнительных операций над
+`Container` в каждой фикстуре доступен напрямую — для дополнительных операций над
 контейнером поверх готовых helper'ов.
 
 ## Тестирование
 
-Helper'ы вызываются прямо из `*_test.go` консьюмера; общий режим (§ Конфигурация) включает вызывающий прогона.
+Helper'ы вызываются прямо из `*_test.go` потребителя; общий режим (§ Конфигурация) включает вызывающий прогона.
 
 - `go test -short ./...` — контейнеры не поднимаются: `Start*` вызывают
   `RequireDocker`, который под `-short` делает `t.Skip`.
@@ -332,7 +332,7 @@ Helper'ы вызываются прямо из `*_test.go` консьюмера;
   Если демон недоступен, контейнерные тесты падают, а не пропускаются: зелёный
   полный прогон значит, что integration действительно прошёл.
 
-Сабпакетные fake'и Docker не требуют и под `-short` отрабатывают как обычные
+Сабпакетные фейки Docker не требуют и под `-short` отрабатывают как обычные
 unit-тесты. Собственные тесты testkit устроены так же: сабпакеты — unit,
 корневые helper'ы — контейнерные.
 
@@ -361,9 +361,9 @@ unit-тесты. Собственные тесты testkit устроены та
 - **testkit — только для тестов.** Не импортируйте его и сабпакеты в
   production-граф (`fx.Module` сервиса): он тянет testcontainers и `testing` и
   существует ради проверки логики на интерфейсах китов.
-- **Fake'и проверяются на соответствие интерфейсу через `var _`.** Каждый fake
+- **Фейки проверяются на соответствие интерфейсу через `var _`.** Каждый фейк
   закреплён за конкретным интерфейсом кита (`var _ auditkit.Logger =
-  (*audittest.Recorder)(nil)` и аналоги) — при изменении интерфейса кита fake
+  (*audittest.Recorder)(nil)` и аналоги) — при изменении интерфейса кита фейк
   перестанет компилироваться, что и есть сигнал обновить helper.
 - **Теги образов — без `:latest`.** NATS и MinIO закреплены точной версией, Postgres
   и Redis — мажорной линией (`17-alpine`, `7-alpine`): минорные обновления образа тест

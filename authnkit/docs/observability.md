@@ -20,7 +20,7 @@ exemplar'ы вызывающего.
 
 Границы бакетов обеих гистограмм — общие для репозитория `otelkit.DurationBuckets()`
 (`0.005 … 30` с): дефолт OTel SDK рассчитан на миллисекунды и сложил бы все
-измерения кита в первый bucket.
+измерения кита в первый бакет.
 
 ### Значения label `result`
 
@@ -33,7 +33,7 @@ exemplar'ы вызывающего.
 | `signature_invalid` | подпись не сошлась (`ErrTokenSignature`) |
 | `wrong_type` | `ParseAccess` получил токен без `typ=access` (`ErrWrongTokenType`) |
 | `audience_mismatch` | не совпал ожидаемый `iss`/`aud` (`ErrTokenAudience`) |
-| `malformed` | битый токен / не-HS256 alg / нет `exp` / `nbf`,`iat` в будущем / payload не объект (`ErrTokenMalformed`) |
+| `malformed` | битый токен / не-HS256 alg / нет `exp` / `nbf`, `iat` в будущем / payload не объект (`ErrTokenMalformed`) |
 
 `authn_totp_verifications_total`:
 

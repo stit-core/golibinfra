@@ -1,11 +1,11 @@
 # bruteforcekit
 
-Guard против brute-force на аутентификационные эндпойнты (login, OTP, reset). Кит
-ведёт счётчик попыток по паре `(subject, ip)` — где `subject` это логин / email /
-`phone:+…`, а `ip` адрес клиента — и после `MaxFailures` попыток без успеха
+Guard против brute-force на аутентификационные эндпоинты (login, OTP, reset). Кит
+ведёт счётчик попыток по паре `(subject, ip)`, где `subject` — это логин / email /
+`phone:+…`, а `ip` — адрес клиента, и после `MaxFailures` попыток без успеха
 выставляет блокировку на заданное окно; второй счётчик — на `subject` по всем
 адресам: после `SubjectMaxFailures` попыток он блокируется коротко, и перебор аккаунта
-с многих адресов не обходит предел. Сервис учитывает попытку до проверки
+со многих адресов не обходит предел. Сервис учитывает попытку до проверки
 пароля (`Attempt`), сообщает об успехе (`RecordSuccess`) и возвращает попытку,
 которая до проверки не дошла (`Refund`: хэшер перегружен — `authnkit.ErrBusy`), а
 чистка протухших строк живёт отдельно (`Cleaner.Cleanup`) и работает job'ом.
@@ -21,19 +21,19 @@ import "git.stit.tech/stit-core/golibinfra/bruteforcekit"
 import "git.stit.tech/stit-core/golibinfra/bruteforcekit/pgstore"
 ```
 
-Версия модуля — см. [`../README.md`](../README.md) (§ Использование в проекте).
+Версия модуля — см. [`../README.md`](../README.md#использование-в-проекте) (§ Использование в проекте).
 
 ## Быстрый старт
 
 ### fx-проводка
 
 `pgstore.Module` отдаёт `*pgstore.Store` как `bruteforcekit.Guard` и
-`bruteforcekit.Cleaner`, регистрирует миграции кита в группе
+`bruteforcekit.Cleaner`, регистрирует миграции кита для
 `pgkit.MigrateModule` и cleanup-job в группе `timerkit.JobsGroup`. Ему нужны `*pgkit.DB`
 (из `pgkit.Module`), `bruteforcekit.Config` (конфиг кит **не** провайдит сам:
 `fx.Provide(bruteforcekit.NewConfig)`) и `timerkit.Module` — без него граф не
-собирается (`missing type: timerkit.scheduler`): cleanup-job, которую никто не
-запускает, оставила бы таблицу расти.
+собирается (`missing type: timerkit.scheduler`): cleanup-job, который никто не
+запускает, оставил бы таблицу расти.
 
 ```go
 import (
@@ -171,7 +171,7 @@ if err := auth.Login(ctx, email, ip, password); err != nil {
   254) subject учитывается по SHA-256 (ключ `SHA256:<hex>`): длинный ввод атакующего
   не раздувает строку счётчика и не обходит учёт, отсекать его в адаптере не нужно.
 - Длину и форму значения (`email ≤ 254`, `phone:+…`) валидирует caller в DTO
-  (например `maxLength` у huma), кит только отсекает заведомо непригодные ключи.
+  (например, `maxLength` у huma), кит только отсекает заведомо непригодные ключи.
 - Кит нормализует subject: обрезает пробелы по краям и приводит к нижнему
   регистру (`strings.ToLower`), поэтому `User@Example.com ` и `user@example.com`
   — один бакет, и варианты регистра не дают новых попыток. Пустой после обрезки
@@ -183,7 +183,7 @@ if err := auth.Login(ctx, email, ip, password); err != nil {
 `bruteforcekit.Config` (`config.go`) — **part of public API**: имена полей и
 envconfig-теги менять = breaking change; выпускается minor-релизом, помечается
 `!` в Conventional Commit и строкой миграции в аннотации тега (см. [корневой
-README § Версионирование](../README.md)). `NewConfig()`
+README § Версионирование](../README.md#версионирование)). `NewConfig()`
 читает ENV ридером китов (корневой README § Стабильность API) и валидирует значения
 (`Config.Validate`); любое нарушение — ошибка, обёрнутая `bruteforcekit.ErrConfig`. Нулевой `Config`
 отвергается.
@@ -214,7 +214,7 @@ scope `git.stit.tech/stit-core/golibinfra/bruteforcekit`); без зарегис
 ошибкам вызывающего кода. Спанов кит не заводит — per-query спаны даёт `otelpgx`
 из `pgkit`, метрики пула — `pg_pool_*`.
 
-Всплеск `bruteforce_locks_total` — security-сигнал (`scope="subject"` — перебор аккаунта с
+Всплеск `bruteforce_locks_total` — security-сигнал (`scope="subject"` — перебор аккаунта со
 многих адресов, `scope="pair"` — с одного или поломанный клиент), рост
 `bruteforce_checks_total{result="locked"}` при плоском `bruteforce_locks_total` —
 заблокированные пользователи, которые продолжают стучаться. Блокировку, которую снял
@@ -386,17 +386,17 @@ subject по SHA-256, переучёт попытки при снятой меж
 UTF-8, пустой либо неразбираемый `ip` — `ErrInvalidKey` из любого метода,
 `Attempt` внутри транзакции (фейк `pgtest` помечает ctx) — `ErrInTx`, и в
 историю `Recorder` такой вызов не попадает. Проводка, которая отдаёт
-guard'у пустой `ip`, падает в юнит-тесте, а не на проде. Ключ, как pgstore,
+guard'у пустой `ip`, падает в юнит-тесте, а не на проде. Ключ, как `pgstore`,
 сворачивает только `Counting` (subject в нижнем регистре, IPv6 по
 `Config.IPv6Prefix`) — у остальных фейков конфига нет, и `Recorder` хранит пару
-как передана.
+как есть.
 
 ## Инварианты и подводные камни
 
 - **Два счётчика: пара `(subject, ip)` и subject на всех адресах.** Пара блокируется
   строго (`MaxFailures`, `LockDuration`): неудачи одного логина с разных IP — разные
   строки. Субъект — коротко (`SubjectMaxFailures`, `SubjectLockDuration`): перебор
-  аккаунта с многих адресов (одна `/48` даёт 65 536 бакетов `/64`) упирается в его
+  аккаунта со многих адресов (одна `/48` даёт 65 536 бакетов `/64`) упирается в его
   бюджет, а держать чужой аккаунт закрытым можно лишь непрерывным потоком неудач. Цена на
   дефолтах (20 попыток, блокировка 1m): 20 неверных попыток с четырёх адресов закрывают
   владельцу вход на минуту, удерживать блокировку — 20 запросов в минуту; распределённый
@@ -452,5 +452,5 @@ guard'у пустой `ip`, падает в юнит-тесте, а не на п
   независимо от возраста.
 - **core+pgstore split.** Интерфейсы и `Config` — в `bruteforcekit`, SQL и fx —
   в `pgstore`. Корневой пакет `Module` не экспортирует; единственный fx-вход —
-  `pgstore.Module`, а `bruteforcekit.Config` приложение провайдит явно (kit его
+  `pgstore.Module`, а `bruteforcekit.Config` приложение провайдит явно (кит его
   сам в граф не кладёт).

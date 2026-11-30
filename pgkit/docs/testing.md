@@ -32,7 +32,7 @@ func (f *PostgresFixture) PoolConfig() pgkit.PoolConfig
 ```
 
 `Pool`, `DB` и `Transactor` работают поверх одного пула фикстуры, открытого
-через `pgkit.NewPool` с prod-дефолтами (session-таймауты, otelpgx); пул
+через `pgkit.NewPool` с prod-дефолтами (сессионные таймауты, otelpgx); пул
 закрывается в `t.Cleanup` теста, стартовавшего контейнер.
 
 Обратимость своих миграций проверяет `testkit.MigrationLadder(t, opts...)` с теми
@@ -83,8 +83,8 @@ err = pgkit.MigrateDown(ctx, pg.DSN, time.Minute, src)  // один шаг на�
 файл `0002`, `MigrateUpAll` применяет его ровно один раз, версия приложения в
 `schema_migrations_app` не меняется. Там же — ALTER под чужой блокировкой (lock timeout
 отпускает читателей таблицы) и дедлайн, прерывающий идущий оператор и оператор, начатый
-после дедлайна между миграциями. Проверку схемы хранилища кита (`CheckSchema`,
-`CheckSchemaOnStart`) — `schema_test.go`: без миграций старт падает с `ErrSchema`.
+после дедлайна между миграциями. Проверка схемы хранилища кита (`CheckSchema`,
+`CheckSchemaOnStart`) — в `schema_test.go`: без миграций старт падает с `ErrSchema`.
 
 ## Рецепт: проверка метрик пула
 
@@ -107,7 +107,7 @@ _ = snap.Find("pg_pool_total_conns", "role", pgkit.RolePrimary) // серии pg
 
 Фейки `pgkit.Transactor` живут в `testkit/pgtest`: `pgtest.Identity` прогоняет
 `fn` в транзакции фейка, `pgtest.Recorder` ещё и считает вызовы. Транзакция фейка кладёт в
-`ctx` маркер `pgkit.WithTestTx`, поэтому код, гейтящийся на `pgkit.InTx` (например
+`ctx` маркер `pgkit.WithTestTx`, поэтому код, гейтящийся на `pgkit.InTx` (например,
 `outboxkit/pgstore` с `WithRequireTx`), проходит и без БД; ошибка `fn` откатывает записи
 фейков `outboxtest` и `audittest`:
 

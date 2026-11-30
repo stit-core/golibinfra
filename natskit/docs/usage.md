@@ -126,7 +126,7 @@ func SubjectMatches(filter, subject string) bool
 
 ## Подключение через fx
 
-`natskit.Module(name)` поднимает инстанс шины и provide'ит `*Client`, `Bus` и
+`natskit.Module(name)` поднимает инстанс шины и провайдит `*Client`, `Bus` и
 `StreamBus`; клиент подключается на старте и без потребителя (недоступный NATS валит
 запуск). Конфиг регистрирует приложение: `fx.Provide(natskit.NewConfig)` для
 дефолтного инстанса, `natskit.ProvideConfig(name)` — для именованного.
@@ -190,14 +190,14 @@ _ = sub.Unsubscribe()
 ```
 
 Для JetStream `Unsubscribe` останавливает pull-консьюмер на стороне клиента;
-durable-консьюмер на сервере остаётся, и не подтверждённые сообщения уйдут на
+durable-консьюмер на сервере остаётся, и неподтверждённые сообщения уйдут на
 ределивери после `AckWait`.
 
 ## Несколько шин в одном приложении
 
 Сервису, у которого есть своя шина и внешняя (шина-интегратор соседнего
 продукта), нужны два независимых инстанса. Именованный инстанс читает
-`<NAME>_NATS_*` и provide'ится под fx-тегом `name:"<name>"`:
+`<NAME>_NATS_*` и провайдится под fx-тегом `name:"<name>"`:
 
 ```go
 fx.New(
@@ -432,7 +432,7 @@ sub, err := bus.Subscribe(ctx, "dlq.orders", func(ctx context.Context, payload [
 
 ## Subject и headers внутри обработчика
 
-Для wildcard-подписки конкретный субъект доступен из контекста — не нужно
+Для wildcard-подписки конкретный subject доступен из контекста — не нужно
 дублировать его в payload:
 
 ```go
@@ -464,7 +464,7 @@ sub, err := bus.Subscribe(ctx, "orders.>", func(ctx context.Context, payload []b
 })
 ```
 
-Регистр ключа сохраняется как при публикации. Там же лежит W3C trace-context —
+Регистр ключа сохраняется, как при публикации. Там же лежит W3C trace-context —
 это нормально, читайте только нужные ключи.
 
 ## Graceful shutdown

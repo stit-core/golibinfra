@@ -11,7 +11,7 @@ poison-обработкой DLQ/`MaxDeliver`/NAK-backoff, deadline + `InProgress
 `Close` с ожиданием обработчиков (`NATS_DRAIN_TIMEOUT`), deadline обработчика
 (`NATS_HANDLER_TIMEOUT`), panic recovery, backpressure через семафор
 (`NATS_MAX_IN_FLIGHT`), логирование событий соединения (slow consumer,
-disconnect/reconnect, исчерпание reconnect'ов) с редактированием userinfo в URL,
+disconnect/reconnect, исчерпание reconnect'ов) с маскированием userinfo в URL,
 W3C trace-propagation через `nats.Header` (consumer-спан — child producer-спана)
 и метрики `nats_*`. Аутентификация — креды в `NATS_URL`, `NATS_CREDS_FILE`,
 `NATS_NKEY_SEED_FILE`, TLS-корень `NATS_TLS_CA_FILE`.
@@ -26,12 +26,12 @@ W3C trace-propagation через `nats.Header` (consumer-спан — child prod
 import "git.stit.tech/stit-core/golibinfra/natskit"
 ```
 
-Версия и `go get` — см. [корневой README § Использование в проекте](../README.md).
+Версия и `go get` — см. [корневой README § Использование в проекте](../README.md#использование-в-проекте).
 
 ## Быстрый старт
 
 Идиоматичный путь — `natskit.Module(name)`: fx поднимает инстанс шины (`*Client`)
-и provide'ит `Bus` и `StreamBus`; конфиг регистрирует приложение
+и провайдит `Bus` и `StreamBus`; конфиг регистрирует приложение
 (`fx.Provide(natskit.NewConfig)`), как у остальных китов. Пустое имя — дефолтный
 инстанс из `NATS_*`; инстансов может быть несколько (своя шина и внешняя — см.
 [docs/usage.md](docs/usage.md)). `OnStop`-хук модуля делает graceful `Close`.
@@ -100,4 +100,4 @@ func publish(ctx context.Context, bus natskit.Bus) error {
 - [docs/configuration.md](docs/configuration.md) — полный справочник ENV + тюнинг backpressure / DLQ / `MaxDeliver` / NAK-backoff / `AckWait` vs `HandlerTimeout` / управляемые стримы.
 - [docs/observability.md](docs/observability.md) — метрики, labels, спаны, логи (единый источник правды).
 - [docs/usage.md](docs/usage.md) — рецепты: fx Module, несколько шин в одном приложении, `PublishJSON`/`SubscribeJSON`, JetStream, DLQ/NAK, остановка подписки, чтение subject/headers из ctx.
-- [docs/testing.md](docs/testing.md) — testcontainers NATS с JetStream (один контейнер на пакет), фейк шины `testkit/natstest` для тестов потребителя, helpers тестов.
+- [docs/testing.md](docs/testing.md) — testcontainers NATS с JetStream (один контейнер на пакет), фейк шины `testkit/natstest` для тестов потребителя, helper'ы тестов.

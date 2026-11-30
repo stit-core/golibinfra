@@ -3,8 +3,8 @@
 Конфиг читается из ENV ридером китов. **Имена полей и envconfig-теги — part of
 public API**: их изменение — breaking change; выпускается minor-релизом,
 помечается `!` в Conventional Commit и строкой миграции в аннотации тега
-(см. [корневой README § Версионирование](../../README.md)). Ни
-`outboxkit.Module`, ни `pgstore.Module` конфиги не provide'ят — caller
+(см. [корневой README § Версионирование](../../README.md#версионирование)). Ни
+`outboxkit.Module`, ни `pgstore.Module` конфиги не провайдят — caller
 регистрирует фабрики: `fx.Provide(outboxkit.NewConfig, pgstore.NewConfig)`.
 Невалидное значение валит старт с `outboxkit.ErrConfig`: его отвергают и `NewConfig`, и
 `New`/`NewWorker` с литералом `Config` — молча подставленных дефолтов нет.
@@ -94,7 +94,7 @@ mark/commit сверху отводится ещё 5 секунд на неот�
 
 ## Тюнинг payload
 
-`OUTBOX_MAX_PAYLOAD_BYTES` меряет тело в представлении хранилища — ровно то, что опубликует
+`OUTBOX_MAX_PAYLOAD_BYTES` мерит тело в представлении хранилища — ровно то, что опубликует
 воркер: `pgstore` считает `octet_length` JSONB-текста тем же `INSERT`, что пишет строку. Событие
 сверх предела `Publish` отвергает в транзакции домена (`ErrPayloadTooLarge`), а не оставляет
 строкой, которую брокер не примет никогда. JSONB длиннее JSON, который сериализует `Bus`: пробел
@@ -119,7 +119,7 @@ trace), поэтому дефолт — половина `max_payload` NATS (1 M
 
 Источник `pgstore.Migrations` (`pgkit.Source{Name: "outboxkit"}`, таблица версий
 `schema_migrations_outboxkit`) содержит миграции таблицы `outbox`;
-`pgstore.Module` регистрирует его в группе `pgkit.MigrateModule`, который
+`pgstore.Module` регистрирует его в группе `pgkit.migrations`, а `pgkit.MigrateModule`
 применяет источник на старте до `OnStart`-хука партиций (хук зависит от
 `pgkit.Migrated`). Схема таблицы:
 
@@ -155,7 +155,7 @@ IS NULL AND dead_at IS NULL` и партиции на текущий месяц 
 | `last_error` | Текст последней ошибки (обрезается до 1000 рун). |
 | `next_attempt_at` | Момент, раньше которого строка не вычитывается (backoff); `NULL` = готова сейчас. |
 | `dead_at` | Время пометки dead; `NULL` = не dead. |
-| `trace_context` | W3C trace-context запроса, записавшего событие (`traceparent`, `tracestate`); producer-спан публикации — его ребёнок. `NULL` — span'а в ctx не было. |
+| `trace_context` | W3C trace-context запроса, записавшего событие (`traceparent`, `tracestate`); producer-спан публикации — его ребёнок. `NULL` — спана в ctx не было. |
 
 Таблица multi-instance-инстанса заводится тем же набором миграций:
 `pgstore.TableMigrations(table)` возвращает `pgkit.Source` для произвольного

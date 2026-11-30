@@ -17,8 +17,8 @@ type API interface {
 
 ## Подключение через fx Module
 
-`anthropickit.Module` provide'ит `API` (через `newClient`). `Config` он **не**
-provide'ит — её собирает приложение. Дешёвый путь — добавить `NewConfig`:
+`anthropickit.Module` провайдит `API` (через `newClient`). `Config` он **не**
+провайдит — её собирает приложение. Дешёвый путь — добавить `NewConfig`:
 
 ```go
 app := fx.New(
@@ -37,7 +37,7 @@ app := fx.New(
 тестом (`TestModule_DocsFxExampleValidates`).
 
 Нужны опции (`WithPriceTable`, `WithHTTPClient`, `WithBaseURL`) — заведите свой
-конструктор поверх `New` и provide'ите его вместо `anthropickit.Module`:
+конструктор поверх `New` и провайдите его вместо `anthropickit.Module`:
 
 ```go
 fx.Provide(func(cfg anthropickit.Config, log logkit.Logger) (anthropickit.API, error) {
@@ -244,12 +244,12 @@ resp, _ := client.Complete(ctx, anthropickit.Request{
 ## Thinking, display и effort
 
 `Request.Thinking` ∈ `ThinkingAdaptive` (дефолт — модель сама решает глубину) /
-`ThinkingDisabled`. `Request.Effort` ∈ `EffortLow`/`EffortMedium`/`EffortHigh`/
-`EffortXHigh`/`EffortMax` (пусто → не выставляется).
+`ThinkingDisabled`. `Request.Effort` ∈ `EffortLow` / `EffortMedium` /
+`EffortHigh` / `EffortXHigh` / `EffortMax` (пусто → не выставляется).
 
 `Request.ThinkingDisplay` управляет тем, возвращается ли содержимое размышлений:
 `ThinkingDisplaySummarized` — читаемая выжимка, `ThinkingDisplayOmitted` — пусто.
-Пустое значение поля не шлёт, и тогда действует дефолт API, который зависит от
+При пустом значении поле не шлётся, и тогда действует дефолт API, который зависит от
 модели: у актуальных моделей он `omitted`, то есть `EventThinkingDelta` и
 `ThinkingBlock.Thinking` приходят пустыми. Стримите размышления в UI —
 выставляйте `ThinkingDisplaySummarized` явно. На стоимость и наличие
@@ -268,7 +268,7 @@ resp, _ := client.Complete(ctx, anthropickit.Request{
 дефолт API (5 минут).
 
 `Request.AutoCache` — тот же маркер, но верхнего уровня: точку кэша расставляет
-API само, без ручных брейкпоинтов по блокам.
+API сам, без ручных брейкпоинтов по блокам.
 
 ## Предполётный подсчёт токенов
 

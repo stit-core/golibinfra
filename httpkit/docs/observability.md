@@ -83,7 +83,7 @@ Trace-context клиента (`traceparent`, `tracestate`, `baggage`) по со�
 другим словарём.
 
 Пути из `HTTP_QUIET_PATHS` (по умолчанию `/health`, `/ready`) спан не открывают:
-пробы оркестратора идут каждые несколько секунд и трейсы им не нужны.
+пробы оркестратора идут каждые несколько секунд, и трейсы им не нужны.
 
 ## Логи
 
@@ -137,7 +137,7 @@ Trace-context клиента (`traceparent`, `tracestate`, `baggage`) по со�
   ([configuration.md § Дедлайн запроса](configuration.md#дедлайн-запроса)).
 - `readiness probe failed` — текст ошибки клиенту не отдаётся; при panic проба `down`,
   процесс жив.
-- `huma group operation body limit is capped by …` — тело операции группы huma с префиксом huma читает по
+- `huma group operation body limit is capped by …` — huma читает тело операции группы huma с префиксом по
   `MaxBodyBytes` её литерала (у `Body` без него — 1 MiB): `limit` — этот лимит, им тело и режется, `requested`
   — лимит кита или хука (не больше нуля — без предела); `MaxBodyBytes: -1` в литерале возвращает операции
   `requested` ([configuration.md § MaxBodyConfig](configuration.md#maxbodyconfig)).

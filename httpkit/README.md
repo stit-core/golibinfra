@@ -25,8 +25,8 @@ fx-группы `healthkit.probes`; panic пробы — проба `down`) ре
 Остановка: `/ready` отвечает 503 на паузе дренажа (`HTTP_SHUTDOWN_DRAIN_DELAY`), запросы
 дорабатывают `HTTP_SHUTDOWN_TIMEOUT`, на дедлайне их ctx отменяется, а соединения
 закрываются — хукам после HTTP остаётся треть бюджета `fx.StopTimeout`. Подкоманда
-проверки здоровья для образа без shell — `Healthcheck`. RED-метрики и server-span — by
-default.
+проверки здоровья для образа без shell — `Healthcheck`. RED-метрики и server-span — по
+умолчанию.
 
 ## Импорт
 
@@ -36,7 +36,7 @@ import "git.stit.tech/stit-core/golibinfra/httpkit"
 
 ## Быстрый старт
 
-`Module` provide'ит `*Server` и `huma.API`, собирает цепочку из `Config`,
+`Module` провайдит `*Server` и `huma.API`, собирает цепочку из `Config`,
 регистрирует `/health` + `/ready` и привязывает lifecycle: порт занимается
 синхронно в `OnStart` (занятый адрес — ошибка старта), graceful shutdown в
 `OnStop`, падение `Serve` гасит приложение. HTTP начинает слушать после `OnStart`

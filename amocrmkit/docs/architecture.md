@@ -10,7 +10,7 @@
 - **amoJo Chat API** — `https://amojo.amocrm.<tld>/v2/origin/custom/...`,
   аутентификация подписью HMAC-SHA1 по каждому запросу.
 - **OAuth2** — `https://<subdomain>.amocrm.<tld>/oauth2/access_token`, обмен code и
-  refresh токенов.
+  refresh-токенов.
 - **Drive** — динамический `drive_url` аккаунта (резолвится через `GetDriveURL`),
   Bearer, загрузка файлов частями.
 
@@ -88,7 +88,7 @@ Server-provided адреса Drive (`drive_url`, `upload_url`) проверяю�
 2. `execute` — общий путь для всех контуров:
    - кладёт аккаунт в `ctx` (для хука лимитера) и ждёт слот
      `accountLimiter.wait(ctx, account)` — до свободного слота либо до отмены ctx;
-   - `httpclient.Do` (retry + circuit-breaker + клиентский OTel-span); каждая
+   - `httpclient.Do` (retry + circuit-breaker + клиентский OTel-спан); каждая
      повторная попытка httpclient проходит через `accountLimiter.beforeAttempt`;
    - запись метрик `amocrm_api_calls_total` и `amocrm_api_duration_seconds`;
    - при `>= 400` — `classify(status, parseAPIError(resp))`; для 429 дополнительно
@@ -117,7 +117,7 @@ list/batch-ответов REST v4 — `listEnvelope` (`_page`, `_total_items`, `
 ## amoJo Chat: подпись и контур
 
 `amojoCall` валидирует `AmojoTarget`, затем маршалит тело **один раз** —
-`Content-MD5` и реальные байты тела считаются с одних и тех же байтов (иначе MD5
+`Content-MD5` считается по тем же байтам, что уходят телом запроса (иначе MD5
 разойдётся с подписью). Подпись исходящего запроса (`signRequest`) — строка из
 пяти компонентов:
 
@@ -193,8 +193,8 @@ HTTP-дата), пауза обрезается сутками; до конца 
 потребителем и amoCRM. Если `server_time` в ответе не пришёл, кит подставляет
 `clock.Now()`: иначе TTL считался бы от 1970 и потребитель рефрешил бы по кругу.
 
-`redirect_uri` обязателен в теле и для `refresh_token`-grant'а (требование wire-
-контракта amoCRM), не только для `authorization_code`.
+`redirect_uri` обязателен в теле и для `refresh_token`-grant'а (требование
+wire-контракта amoCRM), не только для `authorization_code`.
 
 Refresh-токен amoCRM одноразовый: после обмена старый недействителен. Хранение
 пары остаётся у потребителя (`TokenStore`), но сериализацию refresh на аккаунт
@@ -230,15 +230,15 @@ scheme и host** всех контуров (REST/amoJo/OAuth/Drive); путь, q
   `httpclient.Config` из графа; отдельная политика для amoCRM собирается через
   `httpclient.NewConfigPrefixed("AMOCRM")`.
 - **HTTP-коды наружу не протекают.** Потребитель различает исходы через `errors.Is`
-  по sentinel'ам — это позволяет принимать решения retry/throttle/dead-
-  letter, не завязываясь на конкретные числовые статусы. Структурированная деталь
+  по sentinel'ам — это позволяет принимать решения retry/throttle/dead-letter,
+  не завязываясь на конкретные числовые статусы. Структурированная деталь
   (`*APIError`) доступна через `errors.As` для логов/диагностики.
 - **Координаты валидируются, сегменты пути экранируются.** Формат subdomain/tld у
-  amoCRM фиксирован — всё вне его ошибка потребителя; а `uid`/`uuid`/`scope_id`
+  amoCRM фиксирован: всё вне его — ошибка потребителя; а `uid`/`uuid`/`scope_id`
   приходят из внешних систем, и их безопасно экранировать, а не отвергать.
-- **Отказ до сети — отдельный класс ошибок.** `ErrInvalidRequest`/
-  `ErrInvalidAccount` перманентны по построению: потребителю не нужно гадать,
-  transient это или нет.
+- **Отказ до сети — отдельный класс ошибок.**
+  `ErrInvalidRequest`/`ErrInvalidAccount` перманентны по построению: потребителю
+  не нужно гадать, transient это или нет.
 - **`204` и пустое `200`-тело — не ошибка.** amoCRM (особенно RU-инстанс) отдаёт
   204 на GET без данных и пустое тело на части update/pin — кит трактует это как
   «нет данных», а не сбой.
@@ -246,8 +246,8 @@ scheme и host** всех контуров (REST/amoJo/OAuth/Drive); путь, q
   значений custom-полей, тел react/typing строит потребитель по типу — кит передаёт
   как есть, не навязывая схему.
 - **Пустой ответ на одиночную сущность — `ErrNotFound`.** Нулевой объект с
-  `err == nil` неотличим от найденного; для списков и батчей пустой ответ
-  по-прежнему «нет данных».
+  `err == nil` неотличим от найденного; для списков и батчей пустой ответ —
+  «нет данных».
 - **Wire-контракты сверены с докой amoCRM.** Матрица связей асимметрична
   (`companies→leads` допустима, `contacts→leads` — нет); активация пользователей —
   batch `POST /api/v4/users/{activate,deactivate}` с телом `[{"id":…}]` и без тела

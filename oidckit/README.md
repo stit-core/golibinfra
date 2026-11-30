@@ -17,15 +17,15 @@ OIDC BFF-контур для SSO-входа: сервис сам ведёт Auth
   в ctx) — `Extract` схемы Cookie (`httpkit.SecuritySchemeEntry.Extract`).
 
 Сессия — HS256-JWT (`authnkit.HS256JWT`, секрет `JWT_SECRET`, не короче 32 байт)
-c claim'ом `typ=oidc_session` в httpOnly-cookie (`__Host-access_token` при
+с claim'ом `typ=oidc_session` в HttpOnly-cookie (`__Host-access_token` при
 `Secure`), TTL — `OIDC_SESSION_TTL` (default 12h). Короткоживущий state
-логин-флоу (PKCE verifier / nonce / return-to; TTL 10m, one-time через атомарный
+логин-флоу (PKCE verifier / nonce / `return_to`; TTL 10m, one-time через атомарный
 `GetDel`) живёт в `StateStore` поверх `cachekit.Cache`: Redis в проде,
 `cachekit.NewMemoryCache()` в тестах и single-replica без Redis. Callback
 привязан к браузеру flow-cookie `__Host-oidc_state`.
 
-Kit не трактует роли и не знает продуктовых пользователей: маппинг claims →
-роль/доп-claims сессии и JIT-провижининг — хуки консьюмера (`Hooks`).
+Кит не трактует роли и не знает продуктовых пользователей: маппинг claims →
+роль/доп-claims сессии и JIT-провижининг — хуки потребителя (`Hooks`).
 
 ## Импорт
 
@@ -76,7 +76,7 @@ fx.New(
 как есть (`fx.ValidateApp`); в приложении с App-структурой те же значения
 приходят из неё.
 
-Роль маппится по группам IdP, а не по логину: `Claims.Groups` — claim `groups`
+Роль маппится по группам idp, а не по логину: `Claims.Groups` — claim `groups`
 ID-token'а, `Claims.Raw` — все проверенные claims для нестандартных полей.
 
 Защищаемая операция ссылается на схему:
@@ -85,7 +85,7 @@ ID-token'а, `Claims.Raw` — все проверенные claims для нес
 huma.Operation{ ..., Security: []map[string][]string{{oidckit.SecuritySchemeName: {}}} }
 ```
 
-Хендлер читает principal из ctx:
+Хендлер читает принципала из ctx:
 
 ```go
 id, ok := oidckit.IdentityFrom(ctx) // Identity{Subject, Username, Name, Email, Role}
@@ -94,7 +94,7 @@ id, ok := oidckit.IdentityFrom(ctx) // Identity{Subject, Username, Name, Email, 
 ### Составной authn (несколько схем)
 
 Extractor — у каждой схемы своей записью (`httpkit.SecuritySchemeEntry.Extract`): сервис,
-где cookie-сессия — лишь одна из схем (например плюс bearer сервис-токены), берёт `Module` и
+где cookie-сессия — лишь одна из схем (например, плюс bearer сервис-токены), берёт `Module` и
 объявляет свою схему рядом (`httpkit.ProvideSecurityScheme`), а операция, которой подходит
 любая, перечисляет обе альтернативами `Security`.
 
@@ -135,7 +135,7 @@ Stub поднимается по http, поэтому тестовому `Config
 валидируют значения и возвращают `ErrConfig`, приложение падает на старте.
 Zero value `CookieConfig{}` безопасен: `Secure`, `SameSite=Lax`.
 
-Секрет подписи сессии — `JWT_SECRET` (`authnkit.JWTConfig`, kit получает готовые
+Секрет подписи сессии — `JWT_SECRET` (`authnkit.JWTConfig`, кит получает готовые
 `JWTSigner`/`JWTParser`).
 
 ## API
@@ -194,7 +194,7 @@ middleware `httpkit`. `Extractor` пробрасывает `user_id` в кажд
 ## Инварианты
 
 - ID-token принимается только с асимметричной подписью (RS*/ES*) — HS-подпись
-  idp не принимается даже валидная, `alg=none` отвергается при разборе.
+  idp не принимается, даже валидная, `alg=none` отвергается при разборе.
 - `exp` обязателен; `exp`/`nbf`/`iat` проверяются с допуском `OIDC_LEEWAY`
   (default 1m): токен, просроченный меньше чем на leeway, ещё принимается.
 - `aud` обязан содержать `OIDC_CLIENT_ID`; при нескольких `aud` обязателен
@@ -225,7 +225,7 @@ middleware `httpkit`. `Extractor` пробрасывает `user_id` в кажд
 - `POST /logout` отвергает cross-site запрос (`Sec-Fetch-Site: cross-site` или
   чужой `Origin`) → 403; ответы callback, `/me` и logout идут с `Cache-Control: no-store`.
 - Discovery ленивый, параллельные попытки сливаются в одну, а неудача 5s
-  отвечает из отрицательного кэша — недоступный idp не собирает очередь горутин.
+  отдаётся из отрицательного кэша — недоступный idp не собирает очередь горутин.
   При `OIDC_DISCOVERY_ON_START=true` (default) неуспех discovery роняет старт
   приложения.
 - JWKS: неизвестный `kid` ведёт к загрузке не чаще раза в минуту (singleflight на

@@ -16,7 +16,7 @@ gRPC-сервисы регистрируются в fx value-group `grpckit.serv
 import "git.stit.tech/stit-core/golibinfra/grpckit"
 ```
 
-Версия и `go get` — см. [корневой README § Использование в проекте](../README.md).
+Версия и `go get` — см. [корневой README § Использование в проекте](../README.md#использование-в-проекте).
 
 ## Быстрый старт
 

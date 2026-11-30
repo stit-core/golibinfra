@@ -12,7 +12,7 @@
 > **Public API.** Имена полей и их `envconfig`/`default`-теги — часть стабильного
 > контракта. Менять их = breaking change: выпускается minor-релизом, помечается
 > `!` в Conventional Commit и строкой миграции в аннотации тега (см. [корневой
-> README § Версионирование](../../README.md)).
+> README § Версионирование](../../README.md#версионирование)).
 
 ENV читает общий ридер китов ([корневой README § Стабильность
 API](../../README.md#стабильность-api)). **Заданная, но пустая переменная равна
@@ -66,7 +66,7 @@ reconnect'а, ретрай без backoff'а). Поле без `default`-тег�
 | `NATS_JS_MAX_AGE` | `JetStream.MaxAge` | `time.Duration` | `168h` | Максимальный возраст сообщения в создаваемом стриме. У включённого JetStream `> 0`; отрицательное — `ErrConfig` всегда. |
 | `NATS_JS_DUPLICATES` | `JetStream.Duplicates` | `time.Duration` | `2m` | Окно дедупа по `Nats-Msg-Id` создаваемого стрима. У включённого JetStream `> 0`; отрицательное — `ErrConfig` всегда. Поджимается до `MaxAge`, если задано больше (требование JetStream: окно дедупа ≤ срок хранения). |
 | `NATS_JS_MAX_IN_FLIGHT` | `JetStream.MaxInFlight` | `int` | `100` | Потолок одновременно обрабатываемых stream-сообщений (вес семафора `jsBus`) и `MaxAckPending` консьюмера. У включённого JetStream `>= 1`; отрицательное — `ErrConfig` всегда. |
-| `NATS_JS_ACK_WAIT` | `JetStream.AckWait` | `time.Duration` | `30s` | Сколько сервер ждёт `Ack`, прежде чем переотправить сообщение. Пока обработчик работает, кит каждые `AckWait/2` шлёт `InProgress`, продлевая ожидание — таймер срабатывает только если процесс умер. У включённого JetStream `>= 1s` (за меньшее окно `InProgress` не успевает), иначе `ErrConfig`. |
+| `NATS_JS_ACK_WAIT` | `JetStream.AckWait` | `time.Duration` | `30s` | Сколько сервер ждёт `Ack`, прежде чем переотправить сообщение. Пока обработчик работает, кит каждые `AckWait/2` шлёт `InProgress`, продлевая ожидание — таймер срабатывает, только если процесс умер. У включённого JetStream `>= 1s` (за меньшее окно `InProgress` не успевает), иначе `ErrConfig`. |
 | `NATS_JS_HANDLER_TIMEOUT` | `JetStream.HandlerTimeout` | `time.Duration` | `0` | Бюджет одной попытки обработчика: deadline `ctx`, переданного в handler. `0` — равен `AckWait`, отрицательное — `ErrConfig`. По истечении обработчик, уважающий `ctx`, возвращает ошибку → `Nak` → ретрай. |
 | `NATS_JS_PUBLISH_ASYNC_TIMEOUT` | `JetStream.PublishAsyncTimeout` | `time.Duration` | `5s` | Сколько `PublishStreamBatch` ждёт `PubAck` одного сообщения. Потерянный ack завершается `jetstream.ErrAsyncPublishTimeout` в `results[i]`, а не висит вечно. У включённого JetStream `> 0`; отрицательное — `ErrConfig` всегда. |
 | `NATS_JS_MAX_DELIVER` | `JetStream.MaxDeliver` | `int` | `21` | Потолок числа доставок одного сообщения обработчику. `0` — без лимита (бесконечный ределивери), отрицательное — `ErrConfig`. `> 0` — на исчерпании DLQ/Term; доставку сверх него обработчик не видит. С дефолтными задержками 21 доставка — 15 минут ретраев (см. [Бюджет ретраев](#бюджет-ретраев)). |
