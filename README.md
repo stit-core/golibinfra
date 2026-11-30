@@ -27,7 +27,7 @@ import "git.stit.tech/stit-core/golibinfra/testkit"
 
 ## Где это в экосистеме
 
-`golibinfra` — общая Go-lib экосистемы stit (7 форкаемых шаблонов + 2 общие
+`golibinfra` — общая Go-lib экосистемы stit (8 форкаемых шаблонов + 2 общие
 библиотеки: эта и [`pylibinfra`](https://github.com/stit-core/pylibinfra) для
 Python). Её импортирует
 [`go-backend-template`](https://github.com/stit-core/go-backend-template)
