@@ -160,9 +160,9 @@ func TestDayStartWhenMidnightIsSkipped(t *testing.T) {
 func TestDayStartWhenMidnightRepeats(t *testing.T) {
 	t.Parallel()
 
-	// Гавана 1 ноября 2026 переводит стрелки назад в 01:00 — полночь наступает дважды.
+	// Гавана 2 ноября 2025 переводит стрелки назад в 01:00 — полночь наступает дважды.
 	havana := tzkit.MustLoad("America/Havana")
-	day := tzkit.NewDay(2026, time.November, 1)
+	day := tzkit.NewDay(2025, time.November, 2)
 	start := day.Start(havana)
 
 	if got := start.Format("15:04:05 -0700"); got != "00:00:00 -0400" {
