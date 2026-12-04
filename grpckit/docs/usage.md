@@ -91,8 +91,8 @@ srv.SetServing("greeter.Greeter", false) // NOT_SERVING (например, по�
 автоматически: каждые `GRPC_HEALTH_INTERVAL` кит прогоняет пробы и ставит
 `SERVING`/`NOT_SERVING`. `Module` читает ту же группу, что `/ready` в `httpkit`. Пробы в
 неё кладёт сервис: пробу кита (`pgkit.Probe`, `cachekit.Probe`, `minio.Probe` у
-`storagekit`) и свою — через `healthkit.ProvideProbe`, инстанс `natskit` —
-`natskit.ProvideProbe(name)`; `Module` этих китов пробу сам не регистрирует:
+`storagekit`) и свою — через `healthkit.ProvideProbe`, пробу инстанса `natskit` — через
+`natskit.ProvideProbe(name)`. Сами `Module` этих китов пробу не регистрируют:
 
 ```go
 fx.New(
