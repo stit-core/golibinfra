@@ -360,6 +360,6 @@ content-type, диапазон TTL presign, уважение ctx. Тест на 
 - **`Config` регистрирует потребитель.** Ни `storagekit.Module`, ни
   `minio.Module` не провайдят `Config` — добавьте `fx.Provide(storagekit.NewConfig)`
   (или свой источник `Config`) сами.
-- **Per-concern endpoint.** `STORAGE_S3_ENDPOINT` — отдельный «шов» топологии:
+- **Отдельный эндпоинт хранилища.** `STORAGE_S3_ENDPOINT` — отдельный «шов» топологии:
   storage можно развести на отдельный хост, не трогая код (см. `../README.md
-  § Per-concern endpoints`).
+  § Конфигурация и многохостовые подключения`).

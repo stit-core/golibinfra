@@ -14,7 +14,7 @@ import (
 // записях testkit и строкой таблицы README testkit. Упоминание вне индекса не в счёт: имя,
 // названное в другом разделе, строку индекса не заменяет.
 func TestDocsNameEveryPackage(t *testing.T) {
-	readme := docSection(t, "README.md", "## Пакеты")
+	readme := docSection(t, "README.md", "## Киты")
 	claude := docSection(t, "CLAUDE.md", "## Карта пакетов")
 	testkitReadme := docSection(t, "testkit/README.md", "## Сабпакеты")
 	readmeTestkit := indexEntry(readme, "[`testkit`](testkit/)", "\n")
@@ -29,16 +29,16 @@ func TestDocsNameEveryPackage(t *testing.T) {
 		if kit == "internal" || kit == "scripts" {
 			continue
 		}
-		named("README.md § Пакеты", readme, "\n| [`"+kit+"`]("+kit+"/) |", kit)
+		named("README.md § Киты", readme, "\n| [`"+kit+"`]("+kit+"/) |", kit)
 		named("CLAUDE.md § Карта пакетов", claude, "`"+kit+"`", kit)
 	}
 	for _, sub := range goDirs(t, "testkit") {
-		named("README.md § Пакеты, строка testkit", readmeTestkit, "`"+sub+"`", "testkit/"+sub)
+		named("README.md § Киты, строка testkit", readmeTestkit, "`"+sub+"`", "testkit/"+sub)
 		named("CLAUDE.md § Карта пакетов, запись testkit", claudeTestkit, "`"+sub+"`", "testkit/"+sub)
 		named("testkit/README.md § Сабпакеты", testkitReadme, "\n| [`"+sub+"`]("+sub+"/) |", "testkit/"+sub)
 	}
 	for _, pkg := range goDirs(t, "internal") {
-		named("README.md § Пакеты", readme, "`internal/"+pkg+"`", "internal/"+pkg)
+		named("README.md § Киты", readme, "`internal/"+pkg+"`", "internal/"+pkg)
 		named("CLAUDE.md § Карта пакетов", claude, "`internal/"+pkg+"`", "internal/"+pkg)
 	}
 }

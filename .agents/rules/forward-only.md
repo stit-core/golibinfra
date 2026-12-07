@@ -1,0 +1,1 @@
+../../.claude/rules/forward-only.md

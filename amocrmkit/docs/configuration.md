@@ -9,7 +9,7 @@ Per-account-секреты (client_id/client_secret, токены, channel-secre
 `NewConfig() (Config, error)` читает значения из окружения ридером ENV китов
 (корневой README § Стабильность API) и вызывает `Validate`. `Module` сам `Config` не
 провайдит — caller регистрирует `fx.Provide(amocrmkit.NewConfig)`, как у остальных китов
-([корневой README § Принципы](../../README.md#принципы)).
+([корневой README § Принципы и гигиена](../../README.md#принципы-и-гигиена)).
 
 | Env | Поле | Тип | Default | Назначение |
 |---|---|---|---|---|

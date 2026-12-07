@@ -6,8 +6,8 @@
 
 ## С чего начать
 
-- Прочитай `README.md` (использование, observability, стабильность API,
-  версионирование) и `CLAUDE.md` (карта пакетов, инварианты).
+- Прочитай `README.md` (подключение, наблюдаемость, стабильность API,
+  версионирование) и `CLAUDE.md` / `AGENTS.md` (карта пакетов, инварианты, дотошность и гигиена).
 - Каждый кит самодостаточен и подключается независимо; кит с конфигом или ресурсом
   экспортирует `Module` для fx-проводки. Чтобы понять стиль — посмотри соседний кит
   рядом с тем, что правишь.
@@ -56,24 +56,20 @@ make check        # hooks-check + fmt-check + vet + lint + test-full + build + t
 make test         # быстрый цикл: unit -short -race, без контейнеров
 ```
 
-Зелёный `make check` — gate пройден. Он гоняет и integration-тесты
-(testcontainers), поэтому нужен Docker: без него integration-тест падает, а не
-пропускается; без `make hooks` он красный — push идёт через тот же гейт (pre-push
-гоняет его на верхнем коммите каждого пушимого ref'а в свежем worktree). Что именно он
-запускает — в `Makefile` (цели можно вызывать по отдельности: `make lint`, `make test-full`, …;
-подмножество пакетов для них — `PKGS=./<kit>/...`, `check` его не видит); есть ещё
-`make coverage`, `make bench`, `make fuzz` и `make test-timing` (timing-тест logkit, вне гейта).
-С `golangci-lint` или `govulncheck` не той версии, что пин `Makefile`, шаги гейта отказывают —
-`make tools`; набор линтеров `.golangci.yml` сверяется с эталоном `scripts/linters.txt`.
+Зелёный `make check` — гейт пройден. Он включает интеграционные тесты на
+`testcontainers` (нужен запущенный Docker), требует активных git-хуков (`make hooks`)
+и пиненных версий `golangci-lint` и `govulncheck` (`make tools`). Набор линтеров
+`.golangci.yml` сверяется с эталоном `scripts/linters.txt`. Отдельные цели (`make lint`,
+`make test`, `make coverage`, `make bench`, `make fuzz`, `make test-timing`) описаны в `Makefile`.
 
 - Новый кит → собственный `README.md` кита (+ `docs/` у сложного), строка-индекс
-  в `README.md § Пакеты` и, если нужны test-хелперы, `testkit/<name>test`.
+  в `README.md § Киты` и, если нужны test-хелперы, `testkit/<name>test`.
 - Тронул конфиг / эмитимые метрики / labels / span-attrs → обнови `README.md`
   (+ `docs/`) соответствующего кита, а endpoint-переменную — ещё и в
-  `README.md § Per-concern endpoints`; `make envdoc-check` сверит имена и
+  `README.md § Конфигурация и многохостовые подключения`; `make envdoc-check` сверит имена и
   дефолты в обе стороны.
-- Багфикс → регрессионный тест в том же PR; новый `Module` → fx-тест
-  (`fx.ValidateApp`).
+- Багфикс → регрессионный тест до первопричины в том же PR (включая граничные режимы: таймауты, отмену контекста, конкурентность под `-race`); новый `Module` → fx-тест
+  (`fx.ValidateApp`). При замене решения удаляй старый код и хвосты тем же коммитом, проверяя чистоту логов без тихих `WARN`/`ERROR` и отсутствие утечек ресурсов.
 - Лог — через `logkit.Logger`, исходящий HTTP — `httpclient` или клиент с таймаутом: `fmt.Print*`,
   пакет `log`, `slog` с логгером по умолчанию и `http.DefaultClient` в коде китов lint не пускает.
 - **Conventional Commits** — `<type>(<scope>)?: <subject>`, subject ≤72. Типы:
@@ -88,7 +84,7 @@ make test         # быстрый цикл: unit -short -race, без конт�
 только когда WHY неочевидно, не пересказ кода. Названия и формулировки — как у
 соседних пакетов: fx-группа — `<kit>.<thing>` с константой `<Thing>Group` и хелпером
 `Provide<Thing>(ctor, anns…)`, проба — `Probe(...)`, конструктор — `(cfg, зависимости…, log,
-opts…)`, test-хелперы — `testkit/<name>test` (исключения — `CLAUDE.md § Стиль`).
+opts…)`, test-хелперы — `testkit/<name>test` (исключения — `CLAUDE.md § Стиль и конвенции кода`).
 
 ## Лицензия
 

@@ -24,7 +24,7 @@ import "git.stit.tech/stit-core/golibinfra/auditkit/pgstore"
 ```
 
 `go get` / версия / `GOPRIVATE` — общие для всей библиотеки, см.
-[корневой README](../README.md#доступ-к-репозиторию).
+[корневой README § Использование в проекте](../README.md#использование-в-проекте).
 
 ## Быстрый старт
 

@@ -13,7 +13,7 @@ import "git.stit.tech/stit-core/golibinfra/amocrmkit"
 `Module` провайдит `*amocrmkit.Client`, забирая из графа `Config`,
 `httpclient.Config`, `clockkit.Clock` и `logkit.Logger`. Обе конфигурации
 регистрирует caller — `Module` их не провайдит, как у остальных китов
-([корневой README § Принципы](../../README.md#принципы)). Общий `*httpclient.Client`
+([корневой README § Принципы и гигиена](../../README.md#принципы-и-гигиена)). Общий `*httpclient.Client`
 приложения кит не использует — собирает свой, с лимитером аккаунта на каждую попытку.
 
 ```go

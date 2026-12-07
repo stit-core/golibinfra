@@ -58,7 +58,7 @@ override gate_bad = $(strip $(foreach f,i k n p q t,$(if $(findstring $f,$(first
 	$(if $(filter --eval=%,$(MAKEFLAGS)),--eval) \
 	$(filter-out $(abspath Makefile),$(abspath $(MAKEFILE_LIST))) \
 	$(foreach v,MAKE SHELL .SHELLFLAGS MAKEFILES,$(if $(filter command% environment%,$(origin $v)),$v=…)) \
-	$(if $(shell go env GOFLAGS),GOFLAGS=$(shell go env GOFLAGS)))
+	$(if $(or $(strip $(GOFLAGS)),$(shell go env GOFLAGS)),GOFLAGS=$(or $(strip $(GOFLAGS)),$(shell go env GOFLAGS))))
 ifneq (,$(filter check gate-clean,$(MAKECMDGOALS)))
 ifneq (,$(gate_bad))
 $(error make $(filter check gate-clean,$(MAKECMDGOALS)) не запускается с $(gate_bad) — запусти без них)

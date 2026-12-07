@@ -139,8 +139,8 @@ minor-релизом, помечается `!` в Conventional Commit и стр�
 | `GRPC_CLIENT_KEEPALIVE_TIME` | `Keepalive.Time` | `time.Duration` | `30s` | Интервал HTTP/2 keepalive-ping'ов. `0` — дефолт; меньше `10s` — `ErrConfig` (grpc-go молча поднял бы до `10s`) |
 | `GRPC_CLIENT_KEEPALIVE_TIMEOUT` | `Keepalive.Timeout` | `time.Duration` | `20s` | Сколько ждать ack на ping до признания соединения мёртвым. `0` — дефолт |
 
-`GRPC_CLIENT_TARGET` — per-concern endpoint кита: разное значение = разный
-downstream-хост (корневой README § Per-concern endpoints).
+`GRPC_CLIENT_TARGET` — выделенный адрес зависимости кита: разное значение = разный
+downstream-хост (корневой README § Конфигурация и многохостовые подключения).
 
 ### Правила Validate
 

@@ -27,7 +27,7 @@ import (
 //go:embed allow.txt
 var allowList string
 
-const rootTableHeading = "## Per-concern endpoints"
+const rootTableHeading = "## Конфигурация и многохостовые подключения"
 
 var (
 	endpointRe = regexp.MustCompile(`_(URL|DSN|ENDPOINT|ADDR|TARGET)$`)
@@ -77,7 +77,7 @@ type envVar struct {
 //   - поле без envconfig-тега в структуре с тегами — ошибка, если оно экспортируется,
 //     не помечено ignored:"true" и не вложенный конфиг: ридер ENV его отвергает;
 //   - UPPER_SNAKE-токен доков китов — переменная кода или строка allow.txt;
-//   - корневая таблица § Per-concern endpoints — переменные кода с теми же дефолтами,
+//   - корневая таблица § Конфигурация и многохостовые подключения — переменные кода с теми же дефолтами,
 //     и в ней каждая endpoint-переменная (_URL, _DSN, _ENDPOINT, _ADDR, _TARGET).
 func check(fsys fs.FS) (problems []string, checked int, err error) {
 	pkgs, err := parsePackages(fsys)
@@ -597,7 +597,7 @@ func checkRootTable(vars []envVar, docs []*doc, allow map[string]bool) []string 
 	}
 	for _, name := range slices.Sorted(maps.Keys(byName)) {
 		if endpointRe.MatchString(name) && !inTable[name] {
-			problems = append(problems, fmt.Sprintf("%s: %s — endpoint-переменная не в корневой таблице § Per-concern endpoints", byName[name].pos, name))
+			problems = append(problems, fmt.Sprintf("%s: %s — endpoint-переменная не в корневой таблице § Конфигурация и многохостовые подключения", byName[name].pos, name))
 		}
 	}
 	return problems

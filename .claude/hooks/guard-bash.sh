@@ -1,19 +1,31 @@
 #!/usr/bin/env bash
-# .claude/hooks/guard-bash.sh — PreToolUse(Bash): не пускает из сессии Claude обходы git-хуков.
-# exit 2 блокирует вызов, stderr уходит Claude.
+# .claude/hooks/guard-bash.sh — PreToolUse(Bash): страховка от случайного обхода git-хуков из агентской сессии.
+# exit 2 блокирует вызов, stderr возвращается агенту. Тест-кейсы — scripts/testdata/guard-cases.txt (TestGuardBash).
 #
-# Блокирует: git commit с -n; git с --no-veri… (любая подкоманда; флаг в кавычках — тот же флаг);
-# core.hooksPath в команде с git; алиасы и include конфига git в команде (-c alias.…, git config
-# include.path …, и значением в кавычках: -c 'alias.c=commit -n'; прочитать — git config --list);
-# команду с путём git-hooks, pre-push или commit-msg, в которой не узнал чтение, и запись туда
-# перенаправлением. Команда проверяется построчно; тела heredoc и строки в кавычках — данные
-# (сообщение коммита может упоминать флаги), но у оболочки-интерпретатора (bash -e -c, sh -s, eval,
-# | bash -x, bash <<EOF, sh<<<'…') — код, как и текст echo и printf рядом с ней. Это страховка от
-# «удобного» обхода, а не от обфускации: формы, которые guard
-# держит, — TestGuardBash (scripts/gate_test.go), чего не видит — README § Гейт. Окружение команды
-# guard не разбирает: переменные make (`MAKEFLAGS=i make check`) и оболочки (`BASH_ENV=… git push`,
-# экспортированные функции, SHELLOPTS) отвергает или снимает сам гейт — make check, хуки и
-# шаги-скрипты стартуют `bash -p`; подставной бинарь в PATH не ловит никто.
+# Что блокирует:
+# - git commit с -n (включая кластеры флагов -an, -nm) и любой git с --no-veri* (в т.ч. в кавычках);
+# - core.hooksPath, алиасы и include конфига git в команде с git (-c alias.*, git config alias.*, include.path,
+#   в том числе со значением в кавычках: -c 'alias.c=commit -n'; читать конфиг — через git config --list);
+# - команды с путём scripts/git-hooks, pre-push или commit-msg, кроме явно распознанного чтения: режет запись
+#   перенаправлением, писателей (chmod, rm, mv, tee, cp в хук) и «читателей» с пишущими/исполняющими флагами
+#   (sed -i и скрипт с путём хуков, awk с > / | / system, sort -o, действия find, git --output / add --chmod=-x /
+#   grep -O, rg --pre), а также cp/sort/find/awk с подстановками оболочки ($X, {a,b}, glob) и cd в каталог хуков;
+# - при наличии оболочки-интерпретатора (bash -c / -euc, sh -s, eval, | bash -x, bash <<EOF, sh<<<'…') строки
+#   в кавычках, тела heredoc и аргументы echo/printf проверяются как исполняемый код, а не данные.
+#
+# Цена ложных срабатываний: чтение утилитой вне белого списка (nl, od, цикл for), chmod +x хука (ставь через
+# make hooks), имя хука как часть слова (ветка fix/pre-push) и упоминание флага в git commit -m рядом с bash -c
+# (сообщение коммита передавай через heredoc или файл, хуки читай через cat / sed -n).
+#
+# Границы (это барьер от случайного обхода, а не песочница):
+# - не видит имя git в кавычках и флаг, разорванный кавычками, код в не-shell интерпретаторах (python3 -c,
+#   perl -e, node -e), запуск внешнего скрипта (bash script.sh, source), исполнение из данных (sed … e),
+#   подстановки ($G, $(…)), glob и xargs, chmod -R / find -exec с каталога выше хуков, заранее записанные
+#   alias/include/core.pager и прямую правку .git/config, git send-pack, push из клона/worktree без хуков,
+#   незакрытую строкой выше кавычку и маркер heredoc в кавычках;
+# - правку файлов мимо Bash закрывает permissions.deny в .claude/settings.json; окружение make/bash
+#   (MAKEFLAGS, BASH_ENV, SHELLOPTS, BASH_FUNC_*) очищают Makefile и скрипты с #!/bin/bash -p; подставной
+#   бинарь make/go/git в PATH хуки не ловят (build info сверяется у golangci-lint, govulncheck и apidiff).
 set -uo pipefail
 
 block() {

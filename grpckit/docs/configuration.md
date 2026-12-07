@@ -14,7 +14,7 @@ config-композицию (ENV) либо напрямую `grpckit.NewConfig()
 
 | Env | Поле | Тип | Default | Назначение |
 |---|---|---|---|---|
-| `GRPC_ADDR` | `Addr` | `string` | `:9090` | Bind-адрес gRPC-сервера (HTTP/2). «Шов» под split-топологию (см. [корневой README § Per-concern endpoints](../../README.md#per-concern-endpoints-multi-host)). |
+| `GRPC_ADDR` | `Addr` | `string` | `:9090` | Bind-адрес gRPC-сервера (HTTP/2). «Шов» под split-топологию (см. [корневой README § Конфигурация и многохостовые подключения](../../README.md#конфигурация-и-многохостовые-подключения)). |
 | `GRPC_MAX_RECV_MSG_SIZE` | `MaxRecvMsgSize` | `int` | `4194304` (4 MiB) | Лимит входящего сообщения, байты (`grpc.MaxRecvMsgSize`). `0` — дефолт. |
 | `GRPC_MAX_SEND_MSG_SIZE` | `MaxSendMsgSize` | `int` | `4194304` (4 MiB) | Лимит исходящего сообщения, байты (`grpc.MaxSendMsgSize`). `0` — дефолт. |
 | `GRPC_MAX_CONCURRENT_STREAMS` | `MaxConcurrentStreams` | `uint32` | `0` | Лимит одновременных стримов на соединение. `0` — без лимита (дефолт grpc-go). |
